@@ -20,7 +20,6 @@ class SettingValidator extends ConstraintValidator
     }
 
     /**
-     * @param mixed              $value
      * @param Constraint|Setting $constraint
      *
      * @throws Exception

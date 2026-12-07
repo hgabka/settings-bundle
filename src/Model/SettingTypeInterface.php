@@ -34,35 +34,14 @@ interface SettingTypeInterface
      */
     public function getFormTypeOptions(): ?array;
 
-    /**
-     * @param $value
-     *
-     * @return mixed
-     */
     public function transformValue(mixed $value): mixed;
 
-    /**
-     * @param $value
-     *
-     * @return mixed
-     */
     public function reverseTransformValue(mixed $value): mixed;
 
-    /**
-     * @param $value
-     *
-     * @return mixed
-     */
     public function getHtml(mixed $value): mixed;
 
-    /**
-     * @return bool
-     */
     public function isEditable(): bool;
 
-    /**
-     * @return bool
-     */
     public function isVisible(): bool;
 
     public function getFormTransformer(): ?DataTransformerInterface;

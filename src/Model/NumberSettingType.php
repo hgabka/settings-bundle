@@ -30,9 +30,6 @@ class NumberSettingType extends AbstractSettingType
         return NumberType::class;
     }
 
-    /**
-     * @return array
-     */
     public function getFormTypeOptions(): array
     {
         return ['attr' => [
@@ -41,8 +38,6 @@ class NumberSettingType extends AbstractSettingType
     }
 
     /**
-     * @param $value
-     *
      * @return bool|mixed
      */
     public function transformValue(mixed $value): float
@@ -51,8 +46,6 @@ class NumberSettingType extends AbstractSettingType
     }
 
     /**
-     * @param $value
-     *
      * @return bool|mixed
      */
     public function reverseTransformValue(mixed $value): float

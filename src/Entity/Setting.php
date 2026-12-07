@@ -128,7 +128,6 @@ class Setting implements TranslatableInterface
     /**
      * Visszaadja a paraméterben kapott culture-höz tartozó értéket
      *
-     * @param null|string $culture - ha nem nyelvfüggő, akkor a general_value-t adja a paramétertől függetlenül, egyébként ezen nyelvű i18n-es rekord value-ját
      * @param null|mixed  $locale
      *
      * @return string - az érték

@@ -54,8 +54,6 @@ class SettingAdmin extends AbstractAdmin
     }
 
     /**
-     * @param Security $security
-     *
      * @return LabelAdmin
      */
     public function setSecurity(Security $security): self
@@ -66,8 +64,6 @@ class SettingAdmin extends AbstractAdmin
     }
 
     /**
-     * @param string $editorRole
-     *
      * @return LabelAdmin
      */
     public function setEditorRole(?string $editorRole): self
@@ -78,8 +74,6 @@ class SettingAdmin extends AbstractAdmin
     }
 
     /**
-     * @param string $creatorRole
-     *
      * @return LabelAdmin
      */
     public function setCreatorRole(?string $creatorRole): self

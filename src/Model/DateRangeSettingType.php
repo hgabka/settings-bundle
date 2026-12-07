@@ -16,9 +16,6 @@ class DateRangeSettingType extends DatetimeRangeSettingType
         return 'daterange';
     }
 
-    /**
-     * @return null|int
-     */
     public function getPriority(): ?int
     {
         return 1;
@@ -32,9 +29,6 @@ class DateRangeSettingType extends DatetimeRangeSettingType
         return DateRangePickerType::class;
     }
 
-    /**
-     * @return array
-     */
     public function getFormTypeOptions(): array
     {
         return [

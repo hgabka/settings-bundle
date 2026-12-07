@@ -33,9 +33,6 @@ class StringSettingType extends AbstractSettingType
         return TextType::class;
     }
 
-    /**
-     * @return array
-     */
     public function getFormTypeOptions(): array
     {
         return ['attr' => [

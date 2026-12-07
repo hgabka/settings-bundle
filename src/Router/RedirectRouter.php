@@ -147,9 +147,6 @@ class RedirectRouter implements RouterInterface
         );
     }
 
-    /**
-     * @return Route
-     */
     private function createWildcardRoute(Redirect $redirect): Route
     {
         $origin = $redirect->getOrigin();

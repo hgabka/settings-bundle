@@ -6,9 +6,6 @@ use Hgabka\UtilsBundle\Form\WysiwygType;
 
 class WysiwygSettingType extends AbstractSettingType
 {
-    /**
-     * @return string
-     */
     public function getId(): string
     {
         return 'wysiwyg';

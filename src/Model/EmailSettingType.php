@@ -10,9 +10,6 @@ use Symfony\Component\Validator\Constraints\Email;
  */
 class EmailSettingType extends AbstractSettingType
 {
-    /**
-     * @return string
-     */
     public function getId(): string
     {
         return 'email';
@@ -26,17 +23,11 @@ class EmailSettingType extends AbstractSettingType
         return 2;
     }
 
-    /**
-     * @return string
-     */
     public function getFormType(): string
     {
         return EmailType::class;
     }
 
-    /**
-     * @return array
-     */
     public function getFormTypeOptions(): array
     {
         return [

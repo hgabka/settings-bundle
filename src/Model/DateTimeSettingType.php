@@ -12,9 +12,6 @@ class DateTimeSettingType extends AbstractSettingType
         return 'datetime';
     }
 
-    /**
-     * @return null|int
-     */
     public function getPriority(): ?int
     {
         return 1;
@@ -42,11 +39,6 @@ class DateTimeSettingType extends AbstractSettingType
         return $value->format('Y-m-d H:i');
     }
 
-    /**
-     * @param $value
-     *
-     * @return mixed
-     */
     public function reverseTransformValue(mixed $value): mixed
     {
         if (empty($value)) {

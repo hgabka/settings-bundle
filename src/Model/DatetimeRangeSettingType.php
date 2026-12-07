@@ -18,9 +18,6 @@ class DatetimeRangeSettingType extends AbstractSettingType
         return 'datetimerange';
     }
 
-    /**
-     * @return null|int
-     */
     public function getPriority(): ?int
     {
         return 1;
@@ -34,9 +31,6 @@ class DatetimeRangeSettingType extends AbstractSettingType
         return DateTimeRangePickerType::class;
     }
 
-    /**
-     * @return array
-     */
     public function getFormTypeOptions(): array
     {
         return [
@@ -68,8 +62,6 @@ class DatetimeRangeSettingType extends AbstractSettingType
     }
 
     /**
-     * @param $value
-     *
      * @return mixed
      */
     public function transformValue(mixed $value): ?string
@@ -81,11 +73,6 @@ class DatetimeRangeSettingType extends AbstractSettingType
         return serialize($value);
     }
 
-    /**
-     * @param $value
-     *
-     * @return mixed
-     */
     public function reverseTransformValue(mixed $value): mixed
     {
         if (empty($value)) {

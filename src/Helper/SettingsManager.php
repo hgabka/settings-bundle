@@ -31,9 +31,6 @@ class SettingsManager
 
     /**
      * SettingsManager constructor.
-     *
-     * @param Registry $doctrine
-     * @param          $cacheDir
      */
     public function __construct(protected readonly Registry $doctrine, protected readonly HgabkaUtils $utils, protected string $cacheDir)
     {
@@ -42,12 +39,7 @@ class SettingsManager
     /**
      * Magic method a getter cuccoknak.
      *
-     * @param mixed $method
-     * @param mixed $arguments
-     *
      * @throws Exception
-     *
-     * @return mixed
      */
     public function __call($method, $arguments)
     {
@@ -78,9 +70,6 @@ class SettingsManager
     /**
      * Beállítás hozzáadása a cache-hez.
      *
-     * @param string $name
-     * @param mixed  $value
-     *
      * @return bool
      */
     public function addSettingToCache(Setting $setting)
@@ -102,8 +91,6 @@ class SettingsManager
 
     /**
      * Beállítás törlése a cache-ből.
-     *
-     * @param string $name
      *
      * @return bool
      */
@@ -131,9 +118,6 @@ class SettingsManager
         $cache->clear();
     }
 
-    /**
-     * @return array
-     */
     public function regenerateCache(): array
     {
         $this->clearCache();
@@ -151,10 +135,6 @@ class SettingsManager
     }
 
     /**
-     * @param             $name
-     * @param null|string $locale
-     * @param mixed       $defaultValue
-     *
      * @return null|mixed
      */
     public function get($name, ?string $locale = null, $defaultValue = null)
@@ -175,17 +155,11 @@ class SettingsManager
         return $defaultValue;
     }
 
-    /**
-     * @return array
-     */
     public function getLocales(): array
     {
         return $this->utils->getAvailableLocales();
     }
 
-    /**
-     * @param $alias
-     */
     public function addType(SettingTypeInterface $type, $alias): void
     {
         $this->types[$alias] = $type;
@@ -197,17 +171,11 @@ class SettingsManager
         });
     }
 
-    /**
-     * @return array
-     */
     public function getTypes(): array
     {
         return $this->types;
     }
 
-    /**
-     * @return array
-     */
     public function getTypeChoices(): array
     {
         $res = [];
@@ -221,8 +189,6 @@ class SettingsManager
     }
 
     /**
-     * @param $typeId
-     *
      * @return null|SettingTypeInterface
      */
     public function getType($typeId)
@@ -240,9 +206,6 @@ class SettingsManager
         throw new InvalidArgumentException(sprintf('The setting type with id "%s" does not exist. To create the type create a class that implements %s with the getId method returning this id', $typeId, SettingTypeInterface::class));
     }
 
-    /**
-     * @param $values
-     */
     public function setValuesByCultures(Setting $setting, $values): void
     {
         $type = $this->getType($setting->getType());
@@ -251,10 +214,6 @@ class SettingsManager
         }
     }
 
-    /**
-     * @param      $constraints
-     * @param bool $setUnique
-     */
     public function addConstraints(array &$options, $constraints, bool $setUnique = true): void
     {
         if (empty($constraints)) {
@@ -330,9 +289,6 @@ class SettingsManager
         return strtr($target, $pairs);
     }
 
-    /**
-     * @return FilesystemAdapter
-     */
     protected function getCache(): \Symfony\Component\Cache\Adapter\FilesystemAdapter
     {
         if (null === $this->cache) {
@@ -342,9 +298,6 @@ class SettingsManager
         return $this->cache;
     }
 
-    /**
-     * @return array
-     */
     protected function convertToCache(Setting $setting): array
     {
         $res = ['value' => [], 'type' => $setting->getType()];

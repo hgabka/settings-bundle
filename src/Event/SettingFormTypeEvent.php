@@ -39,8 +39,6 @@ class SettingFormTypeEvent extends Event
     }
 
     /**
-     * @param FormBuilderInterface $formBuilder
-     *
      * @return SettingFormTypeEvent
      */
     public function setFormBuilder(?FormBuilderInterface $formBuilder): static

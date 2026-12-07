@@ -30,9 +30,6 @@ class TextSettingType extends AbstractSettingType
         return TextareaType::class;
     }
 
-    /**
-     * @return array
-     */
     public function getFormTypeOptions(): array
     {
         return ['attr' => [

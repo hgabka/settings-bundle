@@ -35,27 +35,16 @@ class Redirect
         return 'Átirányítás';
     }
 
-    /**
-     * @return null|int
-     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @return null|string
-     */
     public function getDomain(): ?string
     {
         return $this->domain;
     }
 
-    /**
-     * @param null|string $domain
-     *
-     * @return Redirect
-     */
     public function setDomain(?string $domain): self
     {
         $this->domain = $domain;
@@ -63,19 +52,11 @@ class Redirect
         return $this;
     }
 
-    /**
-     * @return null|string
-     */
     public function getOrigin(): ?string
     {
         return $this->origin;
     }
 
-    /**
-     * @param null|string $origin
-     *
-     * @return Redirect
-     */
     public function setOrigin(?string $origin): self
     {
         $this->origin = $origin;
@@ -83,19 +64,11 @@ class Redirect
         return $this;
     }
 
-    /**
-     * @return null|string
-     */
     public function getTarget(): ?string
     {
         return $this->target;
     }
 
-    /**
-     * @param null|string $target
-     *
-     * @return Redirect
-     */
     public function setTarget(?string $target): self
     {
         $this->target = $target;
@@ -103,19 +76,11 @@ class Redirect
         return $this;
     }
 
-    /**
-     * @return bool
-     */
     public function isPermanent(): bool
     {
         return $this->permanent;
     }
 
-    /**
-     * @param bool $permanent
-     *
-     * @return Redirect
-     */
     public function setPermanent(bool $permanent): self
     {
         $this->permanent = $permanent;

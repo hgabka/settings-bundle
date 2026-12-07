@@ -44,7 +44,6 @@ class SettingCache
      * Visszaadja, hogy van-e beállítás minden paraméterként kapott néven.
      *
      * @param array  $settingsArray
-     * @param string $settingEnv
      *
      * @return bool
      */
@@ -65,7 +64,6 @@ class SettingCache
      * Visszaadja a beállítást.
      *
      * @param string $settingName
-     * @param string $settingEnv
      *
      * @return array
      */
@@ -79,7 +77,6 @@ class SettingCache
      * Beállítja a beállítást.
      *
      * @param string $settingName
-     * @param string $settingEnv
      * @param array  $value
      *
      * @return bool

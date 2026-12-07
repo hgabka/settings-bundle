@@ -31,11 +31,6 @@ class DateSettingType extends DateTimeSettingType
         return $value->format('Y-m-d');
     }
 
-    /**
-     * @param $value
-     *
-     * @return mixed
-     */
     public function reverseTransformValue(mixed $value): mixed
     {
         if (empty($value)) {
