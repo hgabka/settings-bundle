@@ -18,7 +18,9 @@ abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
     /**
      * BaseSettingFormTypeSubscriber constructor.
      */
-    public function __construct(protected SettingsManager $settingsManager) {}
+    public function __construct(protected SettingsManager $settingsManager)
+    {
+    }
 
     protected function replaceChild(SettingFormTypeEvent $event, string $name, array $options, ?string $newType = null): void
     {

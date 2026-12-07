@@ -128,7 +128,7 @@ class Setting implements TranslatableInterface
     /**
      * Visszaadja a paraméterben kapott culture-höz tartozó értéket
      *
-     * @param null|mixed  $locale
+     * @param null|mixed $locale
      *
      * @return string - az érték
      */

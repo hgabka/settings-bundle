@@ -43,7 +43,7 @@ class SettingCache
     /**
      * Visszaadja, hogy van-e beállítás minden paraméterként kapott néven.
      *
-     * @param array  $settingsArray
+     * @param array $settingsArray
      *
      * @return bool
      */

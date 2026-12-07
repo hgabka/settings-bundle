@@ -39,6 +39,9 @@ class SettingsManager
     /**
      * Magic method a getter cuccoknak.
      *
+     * @param mixed $method
+     * @param mixed $arguments
+     *
      * @throws Exception
      */
     public function __call($method, $arguments)
@@ -135,6 +138,9 @@ class SettingsManager
     }
 
     /**
+     * @param mixed      $name
+     * @param null|mixed $defaultValue
+     *
      * @return null|mixed
      */
     public function get($name, ?string $locale = null, $defaultValue = null)
@@ -189,6 +195,8 @@ class SettingsManager
     }
 
     /**
+     * @param mixed $typeId
+     *
      * @return null|SettingTypeInterface
      */
     public function getType($typeId)
@@ -289,7 +297,7 @@ class SettingsManager
         return strtr($target, $pairs);
     }
 
-    protected function getCache(): \Symfony\Component\Cache\Adapter\FilesystemAdapter
+    protected function getCache(): FilesystemAdapter
     {
         if (null === $this->cache) {
             $this->cache = new FilesystemAdapter(self::CACHE_KEY, 0, $this->cacheDir);

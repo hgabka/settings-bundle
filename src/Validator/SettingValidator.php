@@ -9,7 +9,9 @@ use Symfony\Component\Validator\ConstraintValidator;
 
 class SettingValidator extends ConstraintValidator
 {
-    public function __construct(private SettingsManager $manager) {}
+    public function __construct(private SettingsManager $manager)
+    {
+    }
 
     /**
      * @param Constraint|Setting $constraint
