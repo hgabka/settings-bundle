@@ -4,7 +4,7 @@ namespace Hgabka\SettingsBundle\Model;
 
 use Hgabka\UtilsBundle\Form\Type\TranslatedEnumType;
 
-class AbstractTranslatedEnumSettingType extends AbstractSettingType
+abstract class AbstractTranslatedEnumSettingType extends AbstractSettingType
 {
     protected ?string $enumClass = null;
 
