@@ -107,7 +107,7 @@ class SettingsManager
      *
      * @return bool
      */
-    public function removeFromCache(string $name)
+    public function removeFromCache(?string $name)
     {
         $cache = $this->getCache();
         if ($cache->hasItem(self::CACHE_KEY)) {
