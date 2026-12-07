@@ -108,3 +108,9 @@ vendor/bin/phpunit
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
+
+## 8.1.0: PHP 8.4 és típusos property-k
+
+- Minimum PHP 8.4.
+- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
+- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.5.
