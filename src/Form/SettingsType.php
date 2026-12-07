@@ -22,18 +22,11 @@ class SettingsType extends AbstractType
      */
     private $settings;
 
-    /**
-     * @var array
-     */
-    private $locales;
+    private ?array $locales = null;
 
-    /**
-     * @var array
-     */
-    private $types;
+    private ?array $types = null;
 
-    /** @var SettingsManager */
-    private $manager;
+    private ?SettingsManager $manager = null;
 
     /**
      * SettingsType constructor.

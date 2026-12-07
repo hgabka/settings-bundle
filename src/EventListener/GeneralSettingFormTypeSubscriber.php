@@ -14,11 +14,9 @@ use const PHP_INT_MAX;
  */
 class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
 {
-    /** @var AuthorizationCheckerInterface */
-    protected $authChecker;
+    protected ?AuthorizationCheckerInterface $authChecker = null;
 
-    /** @var string */
-    protected $creatorRole;
+    protected ?string $creatorRole = null;
 
     public function setAuthChecker(AuthorizationCheckerInterface $authorizationChecker): void
     {

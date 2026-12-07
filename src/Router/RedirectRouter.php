@@ -15,11 +15,9 @@ use Symfony\Component\Routing\RouterInterface;
 
 class RedirectRouter implements RouterInterface
 {
-    /** @var RequestContext */
-    private $context;
+    private ?RequestContext $context = null;
 
-    /** @var RouteCollection */
-    private $routeCollection;
+    private ?RouteCollection $routeCollection = null;
 
     /**
      * @param ObjectRepository $redirectRepository

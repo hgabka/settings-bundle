@@ -8,9 +8,9 @@ class Setting extends Constraint
 {
     public $name;
 
-    public $comparator = '=';
+    public ?string $comparator = '=';
 
-    public $message = 'The value {{ value }} does not satisfy the "{{ comparator }}" comparison with the setting.';
+    public ?string $message = 'The value {{ value }} does not satisfy the "{{ comparator }}" comparison with the setting.';
 
     public function validatedBy(): string
     {

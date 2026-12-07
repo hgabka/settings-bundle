@@ -17,7 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class SettingAdminController extends Controller
 {
     /** @var SettingsManager * */
-    protected $settingsManager;
+    protected ?SettingsManager $settingsManager = null;
 
     public function __construct(
         SettingsManager $settingsManager,

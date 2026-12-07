@@ -28,20 +28,17 @@ class SettingAdmin extends AbstractAdmin
     /** @var null|ArrayCollection|SettingCategory[] */
     protected $categories;
 
-    /** @var Security */
-    protected $security;
+    protected ?Security $security = null;
 
     /** @var string * */
-    protected $editorRole;
+    protected ?string $editorRole = null;
 
     /** @var string * */
-    protected $creatorRole;
+    protected ?string $creatorRole = null;
 
-    /** @var SettingsManager */
-    private $manager;
+    private ?SettingsManager $manager = null;
 
-    /** @var ManagerRegistry */
-    private $doctrine;
+    private ?ManagerRegistry $doctrine = null;
 
     public function setManager(SettingsManager $manager): void
     {
