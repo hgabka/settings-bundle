@@ -25,7 +25,7 @@ class SettingListener
     {
     }
 
-    public function postPersist(PostPersistEventArgs $args)
+    public function postPersist(PostPersistEventArgs $args): void
     {
         $object = $args->getObject();
         if (!$object instanceof Setting) {
@@ -34,7 +34,7 @@ class SettingListener
         $this->settingsManager->addSettingToCache($object);
     }
 
-    public function preRemove(PreRemoveEventArgs $args)
+    public function preRemove(PreRemoveEventArgs $args): void
     {
         $object = $args->getObject();
         if (!$object instanceof Setting) {
@@ -43,7 +43,7 @@ class SettingListener
         $this->settingsManager->removeFromCache($object->getName());
     }
 
-    public function postUpdate(PostUpdateEventArgs $args)
+    public function postUpdate(PostUpdateEventArgs $args): void
     {
         $object = $args->getObject();
         if (!$object instanceof Setting) {

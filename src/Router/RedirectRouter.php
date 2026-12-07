@@ -2,8 +2,8 @@
 
 namespace Hgabka\SettingsBundle\Router;
 
-use Doctrine\Persistence\ObjectRepository;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\Persistence\ObjectRepository;
 use Hgabka\SettingsBundle\Entity\Redirect;
 use Symfony\Bundle\FrameworkBundle\Controller\RedirectController;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -49,7 +49,7 @@ class RedirectRouter implements RouterInterface
     /**
      * Gets the RouteCollection instance associated with this Router.
      *
-     * @return \Symfony\Component\Routing\RouteCollection A RouteCollection instance
+     * @return RouteCollection A RouteCollection instance
      */
     public function getRouteCollection(): RouteCollection
     {

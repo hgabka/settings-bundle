@@ -4,11 +4,15 @@ namespace Hgabka\SettingsBundle\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\Inflector\InflectorFactory;
+use Exception;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Model\SettingTypeInterface;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\Validator\Constraint;
+
+use const PHP_INT_MAX;
 
 /**
  * Class SettingsManager.
@@ -29,7 +33,7 @@ class SettingsManager
      * SettingsManager constructor.
      *
      * @param Registry $doctrine
-     * @param $cacheDir
+     * @param          $cacheDir
      */
     public function __construct(protected readonly Registry $doctrine, protected readonly HgabkaUtils $utils, protected string $cacheDir)
     {
@@ -41,14 +45,14 @@ class SettingsManager
      * @param mixed $method
      * @param mixed $arguments
      *
-     * @throws \Exception
+     * @throws Exception
      *
      * @return mixed
      */
     public function __call($method, $arguments)
     {
         if ('get' !== ($verb = substr($method, 0, 3))) {
-            throw new \Exception('Ismeretlen, vagy nem elerheto metodus: ' . self::class . '::' . $method);
+            throw new Exception('Ismeretlen, vagy nem elerheto metodus: ' . self::class . '::' . $method);
         }
         $property = substr($method, 3);
         $setting = InflectorFactory::create()->build()->tableize($property);
@@ -120,7 +124,7 @@ class SettingsManager
         return true;
     }
 
-    public function clearCache()
+    public function clearCache(): void
     {
         $cache = $this->getCache();
 
@@ -147,9 +151,9 @@ class SettingsManager
     }
 
     /**
-     * @param      $name
+     * @param             $name
      * @param null|string $locale
-     * @param mixed $defaultValue
+     * @param mixed       $defaultValue
      *
      * @return null|mixed
      */
@@ -182,12 +186,12 @@ class SettingsManager
     /**
      * @param $alias
      */
-    public function addType(SettingTypeInterface $type, $alias)
+    public function addType(SettingTypeInterface $type, $alias): void
     {
         $this->types[$alias] = $type;
-        usort($this->types, function ($type1, $type2) {
-            $p1 = null === $type1->getPriority() ? \PHP_INT_MAX : $type1->getPriority();
-            $p2 = null === $type2->getPriority() ? \PHP_INT_MAX : $type2->getPriority();
+        usort($this->types, static function ($type1, $type2) {
+            $p1 = null === $type1->getPriority() ? PHP_INT_MAX : $type1->getPriority();
+            $p2 = null === $type2->getPriority() ? PHP_INT_MAX : $type2->getPriority();
 
             return $p1 <=> $p2;
         });
@@ -224,7 +228,7 @@ class SettingsManager
     public function getType($typeId)
     {
         if (empty($typeId)) {
-            throw new \InvalidArgumentException('Empty setting type id');
+            throw new InvalidArgumentException('Empty setting type id');
         }
 
         foreach ($this->types as $type) {
@@ -233,13 +237,13 @@ class SettingsManager
             }
         }
 
-        throw new \InvalidArgumentException(sprintf('The setting type with id "%s" does not exist. To create the type create a class that implements %s with the getId method returning this id', $typeId, SettingTypeInterface::class));
+        throw new InvalidArgumentException(sprintf('The setting type with id "%s" does not exist. To create the type create a class that implements %s with the getId method returning this id', $typeId, SettingTypeInterface::class));
     }
 
     /**
      * @param $values
      */
-    public function setValuesByCultures(Setting $setting, $values)
+    public function setValuesByCultures(Setting $setting, $values): void
     {
         $type = $this->getType($setting->getType());
         foreach ($this->getLocales() as $locale) {
@@ -251,7 +255,7 @@ class SettingsManager
      * @param      $constraints
      * @param bool $setUnique
      */
-    public function addConstraints(array &$options, $constraints, $setUnique = true)
+    public function addConstraints(array &$options, $constraints, $setUnique = true): void
     {
         if (empty($constraints)) {
             return;
@@ -277,14 +281,14 @@ class SettingsManager
         }
     }
 
-    public function removeConstraint(array &$options, Constraint $constraint)
+    public function removeConstraint(array &$options, Constraint $constraint): void
     {
         if (empty($options['constraints'])) {
             return;
         }
-        $cc = \get_class($constraint);
+        $cc = $constraint::class;
         foreach ($options['constraints'] as $k => $c) {
-            if (\get_class($c) === $cc) {
+            if ($c::class === $cc) {
                 unset($options['constraints'][$k]);
             }
         }

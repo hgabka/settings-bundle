@@ -15,7 +15,7 @@ class SettingCache
 
     public function __construct($cacheDir)
     {
-        $this->cache = new FileSystemCache($cacheDir, '.HGSettingsCache');
+        $this->cache = new FilesystemCache($cacheDir, '.HGSettingsCache');
     }
 
     /**

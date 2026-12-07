@@ -12,12 +12,14 @@ use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Validator\Constraints\NotBlank;
+
+use function count;
 
 class SettingAdmin extends AbstractAdmin
 {
@@ -41,12 +43,12 @@ class SettingAdmin extends AbstractAdmin
     /** @var ManagerRegistry */
     private $doctrine;
 
-    public function setManager(SettingsManager $manager)
+    public function setManager(SettingsManager $manager): void
     {
         $this->manager = $manager;
     }
 
-    public function setDoctrine(ManagerRegistry $doctrine)
+    public function setDoctrine(ManagerRegistry $doctrine): void
     {
         $this->doctrine = $doctrine;
     }
@@ -126,7 +128,7 @@ class SettingAdmin extends AbstractAdmin
 
     public function useCategories()
     {
-        return \count($this->getCategories()) > 0;
+        return count($this->getCategories()) > 0;
     }
 
     public function getActiveCategoryId()
@@ -142,7 +144,7 @@ class SettingAdmin extends AbstractAdmin
         return $session->get($key, null);
     }
 
-    public function setCategoryId($categoryId)
+    public function setCategoryId($categoryId): void
     {
         $key = static::CATEGORY_SESSION_KEY;
 

@@ -39,7 +39,7 @@ class StringSettingType extends AbstractSettingType
     public function getFormTypeOptions(): array
     {
         return ['attr' => [
-           'class' => 'form-control',
+            'class' => 'form-control',
         ]];
     }
 }

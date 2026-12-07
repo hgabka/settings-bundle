@@ -124,7 +124,7 @@ class Redirect
     }
 
     #[Assert\Callback]
-    public function validate(ExecutionContextInterface $context)
+    public function validate(ExecutionContextInterface $context): void
     {
         if ($this->getOrigin() === $this->getTarget()) {
             $context->buildViolation('errors.redirect.origin_same_as_target')

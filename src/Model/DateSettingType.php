@@ -2,6 +2,7 @@
 
 namespace Hgabka\SettingsBundle\Model;
 
+use DateTime;
 use Sonata\Form\Type\DatePickerType;
 
 class DateSettingType extends DateTimeSettingType
@@ -41,6 +42,6 @@ class DateSettingType extends DateTimeSettingType
             return $value;
         }
 
-        return \DateTime::createFromFormat('Y-m-d', $value);
+        return DateTime::createFromFormat('Y-m-d', $value);
     }
 }

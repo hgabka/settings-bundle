@@ -7,6 +7,8 @@ use Hgabka\UtilsBundle\Form\Type\StaticControlType;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+use const PHP_INT_MAX;
+
 /**
  * Class GeneralSettingFormTypeSubscriber.
  */
@@ -18,7 +20,7 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
     /** @var string */
     protected $creatorRole;
 
-    public function setAuthChecker(AuthorizationCheckerInterface $authorizationChecker)
+    public function setAuthChecker(AuthorizationCheckerInterface $authorizationChecker): void
     {
         $this->authChecker = $authorizationChecker;
     }
@@ -26,7 +28,7 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
     /**
      * @param $creatorRole
      */
-    public function setCreatorRole($creatorRole)
+    public function setCreatorRole($creatorRole): void
     {
         $this->creatorRole = $creatorRole;
     }
@@ -37,11 +39,11 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
     public static function getSubscribedEvents(): array
     {
         return [
-            SettingFormTypeEvent::EVENT_FORM_ADD => ['onFormAdd', \PHP_INT_MAX],
+            SettingFormTypeEvent::EVENT_FORM_ADD => ['onFormAdd', PHP_INT_MAX],
         ];
     }
 
-    public function onFormAdd(SettingFormTypeEvent $event)
+    public function onFormAdd(SettingFormTypeEvent $event): void
     {
         $setting = $event->getSetting();
         $type = $this->settingsManager->getType($setting->getType());
@@ -60,8 +62,8 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
         if (!$setting->isEditable() || !$type->isEditable()) {
             $formType = StaticControlType::class;
             $options = ['attr' => [
-                    'class' => 'form-control',
-                ],
+                'class' => 'form-control',
+            ],
             ];
         } else {
             if (!$setting->isRequired()) {

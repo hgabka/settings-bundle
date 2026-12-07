@@ -19,7 +19,7 @@ class AbstractTranslatedEnumSettingType extends AbstractSettingType
             'class' => $this->enumClass,
         ];
 
-        if (!empty(($choiceOptions = $this->getChoiceOptions()))) {
+        if (!empty($choiceOptions = $this->getChoiceOptions())) {
             $options = array_merge($options, $choiceOptions);
         }
 

@@ -46,7 +46,8 @@ class DateRangeSettingType extends DatetimeRangeSettingType
             ],
             'error_bubbling' => false,
             'constraints' => [
-                new Callback(callback: static function (array $values, ExecutionContextInterface $context) {
+                new Callback(
+                    callback: static function (array $values, ExecutionContextInterface $context) {
                         if (empty($values['from']) || empty($values['to'])) {
                             return;
                         }

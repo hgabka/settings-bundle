@@ -48,7 +48,8 @@ class DatetimeRangeSettingType extends AbstractSettingType
             ],
             'error_bubbling' => false,
             'constraints' => [
-                new Callback(callback: static function (array $values, ExecutionContextInterface $context) {
+                new Callback(
+                    callback: static function (array $values, ExecutionContextInterface $context) {
                         if (empty($values['from']) || empty($values['to'])) {
                             return;
                         }
@@ -58,7 +59,7 @@ class DatetimeRangeSettingType extends AbstractSettingType
                                     ->buildViolation('A kezdődátum nem lehet későbbi a végdátumnál')
                                     ->atPath('[general_value]')
                                     ->addViolation()
-                                ;
+                            ;
                         }
                     },
                 ),
@@ -97,17 +98,17 @@ class DatetimeRangeSettingType extends AbstractSettingType
     public function getFormTransformer(): ?DataTransformerInterface
     {
         return new CallbackTransformer(
-            function ($value) {
+            static function ($value) {
                 if (empty($value)) {
                     return $value;
                 }
 
                 return [
-                'start' => $value['from'] ?? null,
-                'end' => $value['to'] ?? null,
-            ];
+                    'start' => $value['from'] ?? null,
+                    'end' => $value['to'] ?? null,
+                ];
             },
-            function ($value) {
+            static function ($value) {
                 if (empty($value)) {
                     return null;
                 }

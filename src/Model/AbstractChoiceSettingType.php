@@ -2,8 +2,9 @@
 
 namespace Hgabka\SettingsBundle\Model;
 
-use function array_merge;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+
+use function array_merge;
 
 abstract class AbstractChoiceSettingType extends AbstractSettingType
 {
@@ -25,7 +26,7 @@ abstract class AbstractChoiceSettingType extends AbstractSettingType
             $options['choices'] = $this->choices;
         }
 
-        if (!empty(($choiceOptions = $this->getChoiceOptions()))) {
+        if (!empty($choiceOptions = $this->getChoiceOptions())) {
             $options = array_merge($options, $choiceOptions);
         }
 

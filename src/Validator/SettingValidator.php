@@ -2,6 +2,7 @@
 
 namespace Hgabka\SettingsBundle\Validator;
 
+use Exception;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -22,7 +23,7 @@ class SettingValidator extends ConstraintValidator
      * @param mixed              $value
      * @param Constraint|Setting $constraint
      *
-     * @throws \Exception
+     * @throws Exception
      */
     public function validate(mixed $value, Constraint $constraint): void
     {
@@ -44,7 +45,7 @@ class SettingValidator extends ConstraintValidator
 
                 break;
             default:
-                throw new \Exception('Invalid comparator');
+                throw new Exception('Invalid comparator');
         }
         if (!$check) {
             $this->context
