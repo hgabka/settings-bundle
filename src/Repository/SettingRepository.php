@@ -16,7 +16,7 @@ class SettingRepository extends EntityRepository
     /**
      * @return array
      */
-    public function getSettings()
+    public function getSettings(): mixed
     {
         return $this
             ->createQueryBuilder('s')
@@ -28,7 +28,7 @@ class SettingRepository extends EntityRepository
     /**
      * @return array
      */
-    public function getVisibleSettings(string $locale)
+    public function getVisibleSettings(string $locale): mixed
     {
         return $this
             ->createQueryBuilder('s')
@@ -41,7 +41,7 @@ class SettingRepository extends EntityRepository
         ;
     }
 
-    public function getSettingsOrdered(string $locale)
+    public function getSettingsOrdered(string $locale): mixed
     {
         return
             $this

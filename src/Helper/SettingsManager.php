@@ -134,7 +134,7 @@ class SettingsManager
     /**
      * @return array
      */
-    public function regenerateCache()
+    public function regenerateCache(): array
     {
         $this->clearCache();
         $data = [];
@@ -178,7 +178,7 @@ class SettingsManager
     /**
      * @return array
      */
-    public function getLocales()
+    public function getLocales(): array
     {
         return $this->utils->getAvailableLocales();
     }
@@ -200,7 +200,7 @@ class SettingsManager
     /**
      * @return array
      */
-    public function getTypes()
+    public function getTypes(): array
     {
         return $this->types;
     }
@@ -208,7 +208,7 @@ class SettingsManager
     /**
      * @return array
      */
-    public function getTypeChoices()
+    public function getTypeChoices(): array
     {
         $res = [];
         foreach ($this->types as $type) {
@@ -333,7 +333,7 @@ class SettingsManager
     /**
      * @return FilesystemAdapter
      */
-    protected function getCache()
+    protected function getCache(): \Symfony\Component\Cache\Adapter\FilesystemAdapter
     {
         if (null === $this->cache) {
             $this->cache = new FilesystemAdapter(self::CACHE_KEY, 0, $this->cacheDir);
@@ -345,7 +345,7 @@ class SettingsManager
     /**
      * @return array
      */
-    protected function convertToCache(Setting $setting)
+    protected function convertToCache(Setting $setting): array
     {
         $res = ['value' => [], 'type' => $setting->getType()];
         $type = $this->getType($setting->getType());

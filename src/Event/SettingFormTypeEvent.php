@@ -43,7 +43,7 @@ class SettingFormTypeEvent extends Event
      *
      * @return SettingFormTypeEvent
      */
-    public function setFormBuilder($formBuilder)
+    public function setFormBuilder($formBuilder): static
     {
         $this->formBuilder = $formBuilder;
 

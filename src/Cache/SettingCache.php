@@ -69,7 +69,7 @@ class SettingCache
      *
      * @return array
      */
-    public function getSetting($settingName)
+    public function getSetting($settingName): mixed
     {
         // elkérjük a cahceből a beállítást és visszaalakítjuk tömbbé
         return unserialize($this->cache->fetch($settingName));
