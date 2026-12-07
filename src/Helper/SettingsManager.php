@@ -107,7 +107,7 @@ class SettingsManager
      *
      * @return bool
      */
-    public function removeFromCache($name)
+    public function removeFromCache(string $name)
     {
         $cache = $this->getCache();
         if ($cache->hasItem(self::CACHE_KEY)) {
@@ -157,7 +157,7 @@ class SettingsManager
      *
      * @return null|mixed
      */
-    public function get($name, $locale = null, $defaultValue = null)
+    public function get($name, ?string $locale = null, $defaultValue = null)
     {
         if (empty($this->settings)) {
             $this->settings = $this->getCacheData();
@@ -255,7 +255,7 @@ class SettingsManager
      * @param      $constraints
      * @param bool $setUnique
      */
-    public function addConstraints(array &$options, $constraints, $setUnique = true): void
+    public function addConstraints(array &$options, $constraints, bool $setUnique = true): void
     {
         if (empty($constraints)) {
             return;
