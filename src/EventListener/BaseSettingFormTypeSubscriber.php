@@ -15,16 +15,10 @@ use function is_array;
  */
 abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
 {
-    /** @var SettingsManager */
-    protected $settingsManager;
-
     /**
      * BaseSettingFormTypeSubscriber constructor.
      */
-    public function __construct(SettingsManager $settingsManager)
-    {
-        $this->settingsManager = $settingsManager;
-    }
+    public function __construct(protected SettingsManager $settingsManager) {}
 
     protected function replaceChild(SettingFormTypeEvent $event, string $name, array $options, ?string $newType = null): void
     {

@@ -19,21 +19,13 @@ class SettingAdminController extends Controller
     /** @var SettingsManager * */
     protected $settingsManager;
 
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
-    /** @var ManagerRegistry */
-    protected $doctrine;
-
-    /** @var TranslatorInterface */
-    protected $translator;
-
-    public function __construct(SettingsManager $settingsManager, HgabkaUtils $hgabkaUtils, ManagerRegistry $doctrine, TranslatorInterface $translator)
-    {
+    public function __construct(
+        SettingsManager $settingsManager,
+        protected HgabkaUtils $hgabkaUtils,
+        protected ManagerRegistry $doctrine,
+        protected TranslatorInterface $translator,
+    ) {
         $this->settingsManager = $settingsManager;
-        $this->hgabkaUtils = $hgabkaUtils;
-        $this->doctrine = $doctrine;
-        $this->translator = $translator;
     }
 
     public function listAction(Request $request): Response

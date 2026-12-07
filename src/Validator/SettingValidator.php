@@ -9,15 +9,7 @@ use Symfony\Component\Validator\ConstraintValidator;
 
 class SettingValidator extends ConstraintValidator
 {
-    /**
-     * @var SettingsManager
-     */
-    private $manager;
-
-    public function __construct(SettingsManager $manager)
-    {
-        $this->manager = $manager;
-    }
+    public function __construct(private SettingsManager $manager) {}
 
     /**
      * @param Constraint|Setting $constraint

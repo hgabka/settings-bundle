@@ -10,18 +10,14 @@ class SettingFormTypeEvent extends Event
 {
     public const EVENT_FORM_ADD = 'hg_settings.form_add';
 
-    /** @var Setting */
-    protected $setting;
-
     /** @var FormBuilderInterface */
     protected $formBuilder;
 
     /**
      * SettingFormTypeEvent constructor.
      */
-    public function __construct(Setting $setting, FormBuilderInterface $formBuilder)
+    public function __construct(protected Setting $setting, FormBuilderInterface $formBuilder)
     {
-        $this->setting = $setting;
         $this->formBuilder = $formBuilder;
     }
 

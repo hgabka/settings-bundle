@@ -35,23 +35,19 @@ class SettingsType extends AbstractType
     /** @var SettingsManager */
     private $manager;
 
-    /** @var EventDispatcherInterface */
-    private $dispatcher;
-
-    /** @var HgabkaUtils */
-    private $hgabkaUtils;
-
     /**
      * SettingsType constructor.
      */
-    public function __construct(SettingsManager $settingsManager, Registry $entityManager, EventDispatcherInterface $dispatcher, HgabkaUtils $hgabkaUtils)
-    {
-        $this->hgabkaUtils = $hgabkaUtils;
+    public function __construct(
+        SettingsManager $settingsManager,
+        Registry $entityManager,
+        private EventDispatcherInterface $dispatcher,
+        private HgabkaUtils $hgabkaUtils,
+    ) {
         $this->settings = $entityManager->getRepository(Setting::class)->getSettingsOrdered($this->hgabkaUtils->getCurrentLocale());
         $this->locales = $settingsManager->getLocales();
         $this->types = $settingsManager->getTypes();
         $this->manager = $settingsManager;
-        $this->dispatcher = $dispatcher;
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void

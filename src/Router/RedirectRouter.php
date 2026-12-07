@@ -21,15 +21,11 @@ class RedirectRouter implements RouterInterface
     /** @var RouteCollection */
     private $routeCollection;
 
-    /** @var ObjectRepository */
-    private $redirectRepository;
-
     /**
      * @param ObjectRepository $redirectRepository
      */
-    public function __construct(EntityRepository $redirectRepository)
+    public function __construct(private EntityRepository $redirectRepository)
     {
-        $this->redirectRepository = $redirectRepository;
         $this->context = new RequestContext();
     }
 
@@ -100,7 +96,7 @@ class RedirectRouter implements RouterInterface
             if (!$redirect->getDomain()) {
                 $this->routeCollection->add(
                     '_redirect_route_' . $redirect->getId(),
-                    $route
+                    $route,
                 );
             }
         }
@@ -143,7 +139,7 @@ class RedirectRouter implements RouterInterface
                 'permanent' => $redirect->isPermanent(),
             ],
             [],
-            ['utf8' => $needsUtf8]
+            ['utf8' => $needsUtf8],
         );
     }
 
