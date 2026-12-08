@@ -14,8 +14,6 @@ class SettingValidator extends ConstraintValidator
     }
 
     /**
-     * @param Constraint|Setting $constraint
-     *
      * @throws Exception
      */
     public function validate(mixed $value, Constraint $constraint): void

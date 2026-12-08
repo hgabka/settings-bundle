@@ -19,9 +19,6 @@ class RedirectRouter implements RouterInterface
 
     private ?RouteCollection $routeCollection = null;
 
-    /**
-     * @param ObjectRepository $redirectRepository
-     */
     public function __construct(private EntityRepository $redirectRepository)
     {
         $this->context = new RequestContext();
@@ -68,7 +65,6 @@ class RedirectRouter implements RouterInterface
     /**
      * Sets the request context.
      *
-     * @param RequestContext $context The context
      *
      * @api
      */
