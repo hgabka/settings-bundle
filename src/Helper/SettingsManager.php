@@ -39,6 +39,8 @@ class SettingsManager
     /**
      * Magic method a getter cuccoknak.
      *
+     * @param mixed $method
+     * @param mixed $arguments
      *
      * @throws Exception
      */
@@ -133,6 +135,7 @@ class SettingsManager
 
     /**
      * @param null|mixed $defaultValue
+     * @param mixed      $name
      *
      * @return null|mixed
      */
@@ -188,6 +191,8 @@ class SettingsManager
     }
 
     /**
+     * @param mixed $typeId
+     *
      * @return null|SettingTypeInterface
      */
     public function getType($typeId)

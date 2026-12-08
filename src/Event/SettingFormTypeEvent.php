@@ -25,7 +25,7 @@ class SettingFormTypeEvent extends Event
         return $this->setting;
     }
 
-    public function getFormBuilder(): ?\Symfony\Component\Form\FormBuilderInterface
+    public function getFormBuilder(): ?FormBuilderInterface
     {
         return $this->formBuilder;
     }

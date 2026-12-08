@@ -31,7 +31,6 @@ class SettingCache
     /**
      * Visszaadja, hogy van-e beállítás az adott néven.
      *
-     *
      * @return bool
      */
     public function hasSetting(string $settingName)
@@ -58,7 +57,6 @@ class SettingCache
     /**
      * Visszaadja a beállítást.
      *
-     *
      * @return array
      */
     public function getSetting(string $settingName): mixed
@@ -69,7 +67,6 @@ class SettingCache
 
     /**
      * Beállítja a beállítást.
-     *
      *
      * @return bool
      */
