@@ -135,3 +135,7 @@ MIT, lásd: [LICENSE](LICENSE).
 
 - A halott `SettingCache` osztály törölve (nem volt betölthető: nem a bundle névterében volt, és a már nem telepített `doctrine/cache`-re épült); a `RedirectRouter` `str_ends_with`-t használ.
 - BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
+
+## 8.5.1
+
+- `SettingValidator`: `match` a `switch` helyett; az `EventListener` `readonly class`.
