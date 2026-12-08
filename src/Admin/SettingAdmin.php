@@ -23,7 +23,7 @@ use function count;
 
 class SettingAdmin extends AbstractAdmin
 {
-    public const CATEGORY_SESSION_KEY = 'hg_settings.category';
+    public const string CATEGORY_SESSION_KEY = 'hg_settings.category';
 
     /** @var null|ArrayCollection|SettingCategory[] */
     protected ?array $categories = null;
@@ -100,7 +100,7 @@ class SettingAdmin extends AbstractAdmin
         return 'hg_settings.admin.model_name';
     }
 
-    public function getCategories()
+    public function getCategories(): ?array
     {
         if (null === $this->categories) {
             $this->categories =

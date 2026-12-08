@@ -8,7 +8,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class SettingFormTypeEvent extends Event
 {
-    public const EVENT_FORM_ADD = 'hg_settings.form_add';
+    public const string EVENT_FORM_ADD = 'hg_settings.form_add';
 
     protected ?FormBuilderInterface $formBuilder = null;
 

@@ -6,11 +6,11 @@ use Hgabka\UtilsBundle\Enums\ConstantsChoiceLoader;
 
 class SettingTypes extends ConstantsChoiceLoader
 {
-    public const STR = 'str';
-    public const INT = 'int';
-    public const BOOL = 'bool';
-    public const EMAIL = 'email';
-    public const FLOAT = 'float';
+    public const string STR = 'str';
+    public const string INT = 'int';
+    public const string BOOL = 'bool';
+    public const string EMAIL = 'email';
+    public const string FLOAT = 'float';
 
     public static function getI18nPrefix(): string
     {

@@ -19,7 +19,7 @@ use const PHP_INT_MAX;
  */
 class SettingsManager
 {
-    public const CACHE_KEY = 'systemsettings';
+    public const string CACHE_KEY = 'systemsettings';
 
     protected ?array $settings = null;
 
@@ -39,8 +39,6 @@ class SettingsManager
     /**
      * Magic method a getter cuccoknak.
      *
-     * @param mixed $method
-     * @param mixed $arguments
      *
      * @throws Exception
      */
@@ -135,7 +133,6 @@ class SettingsManager
 
     /**
      * @param null|mixed $defaultValue
-     * @param mixed      $name
      *
      * @return null|mixed
      */
@@ -191,8 +188,6 @@ class SettingsManager
     }
 
     /**
-     * @param mixed $typeId
-     *
      * @return null|SettingTypeInterface
      */
     public function getType($typeId)

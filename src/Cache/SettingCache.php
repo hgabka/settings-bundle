@@ -23,7 +23,7 @@ class SettingCache
      *
      * @return sfFileCache
      */
-    public function getCacheObject()
+    public function getCacheObject(): FilesystemCache|string
     {
         return $this->cache;
     }
