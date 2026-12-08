@@ -12,7 +12,7 @@ class SettingTypes extends ConstantsChoiceLoader
     public const EMAIL = 'email';
     public const FLOAT = 'float';
 
-    public static function getI18nPrefix()
+    public static function getI18nPrefix(): string
     {
         return 'hg_settings.types.';
     }
