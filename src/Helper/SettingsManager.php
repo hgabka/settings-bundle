@@ -39,14 +39,11 @@ class SettingsManager
     /**
      * Magic method a getter cuccoknak.
      *
-     * @param mixed $method
-     * @param mixed $arguments
-     *
      * @throws Exception
      */
-    public function __call($method, $arguments)
+    public function __call(string $method, array $arguments): mixed
     {
-        if ('get' !== ($verb = substr($method, 0, 3))) {
+        if ('get' !== substr($method, 0, 3)) {
             throw new Exception('Ismeretlen, vagy nem elerheto metodus: ' . self::class . '::' . $method);
         }
         $property = substr($method, 3);
@@ -58,9 +55,9 @@ class SettingsManager
     /**
      * Az összes beállítás lekérdezése a cache-ből.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function getCacheData()
+    public function getCacheData(): array
     {
         $cache = $this->getCache();
         if (!$cache->hasItem(self::CACHE_KEY)) {
@@ -134,12 +131,9 @@ class SettingsManager
     }
 
     /**
-     * @param null|mixed $defaultValue
-     * @param mixed      $name
-     *
-     * @return null|mixed
+     * @param mixed $defaultValue what is returned when there is no setting with the name
      */
-    public function get($name, ?string $locale = null, $defaultValue = null)
+    public function get(string $name, ?string $locale = null, mixed $defaultValue = null): mixed
     {
         if (empty($this->settings)) {
             $this->settings = $this->getCacheData();
@@ -162,7 +156,7 @@ class SettingsManager
         return $this->utils->getAvailableLocales();
     }
 
-    public function addType(SettingTypeInterface $type, $alias): void
+    public function addType(SettingTypeInterface $type, string $alias): void
     {
         $this->types[$alias] = $type;
         usort($this->types, static function ($type1, $type2) {
@@ -191,11 +185,9 @@ class SettingsManager
     }
 
     /**
-     * @param mixed $typeId
-     *
-     * @return null|SettingTypeInterface
+     * @throws InvalidArgumentException when the id is empty or no type has it
      */
-    public function getType($typeId)
+    public function getType(?string $typeId): SettingTypeInterface
     {
         if (empty($typeId)) {
             throw new InvalidArgumentException('Empty setting type id');
@@ -218,7 +210,7 @@ class SettingsManager
         }
     }
 
-    public function addConstraints(array &$options, $constraints, bool $setUnique = true): void
+    public function addConstraints(array &$options, array|Constraint|null $constraints, bool $setUnique = true): void
     {
         if (empty($constraints)) {
             return;
@@ -258,7 +250,7 @@ class SettingsManager
         $options['constraints'] = array_values($options['constraints']);
     }
 
-    public function getValues(?string $locale = null)
+    public function getValues(?string $locale = null): array
     {
         $locale = $this->utils->getCurrentLocale($locale);
         if (!array_key_exists($locale, $this->cachedValues)) {

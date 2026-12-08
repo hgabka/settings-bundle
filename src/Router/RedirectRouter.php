@@ -19,7 +19,7 @@ class RedirectRouter implements RouterInterface
 
     private ?RouteCollection $routeCollection = null;
 
-    public function __construct(private EntityRepository $redirectRepository)
+    public function __construct(private readonly EntityRepository $redirectRepository)
     {
         $this->context = new RequestContext();
     }
@@ -70,6 +70,15 @@ class RedirectRouter implements RouterInterface
     public function setContext(RequestContext $context): void
     {
         $this->context = $context;
+    }
+
+    /**
+     * The controller that redirects to a path: from symfony/routing 8.2 on the one of the routing component,
+     * the framework bundle one is deprecated (and the only one before 8.2).
+     */
+    public static function redirectController(): string
+    {
+        return (class_exists(RoutingRedirectController::class) ? RoutingRedirectController::class : FrameworkRedirectController::class) . '::urlRedirectAction';
     }
 
     private function initRoutes(): void
@@ -154,14 +163,5 @@ class RedirectRouter implements RouterInterface
             'path' => $targetPath,
             'permanent' => $redirect->isPermanent(),
         ], [], ['utf8' => $needsUtf8]);
-    }
-
-    /**
-     * The controller that redirects to a path: from symfony/routing 8.2 on the one of the routing component,
-     * the framework bundle one is deprecated (and the only one before 8.2).
-     */
-    public static function redirectController(): string
-    {
-        return (class_exists(RoutingRedirectController::class) ? RoutingRedirectController::class : FrameworkRedirectController::class) . '::urlRedirectAction';
     }
 }

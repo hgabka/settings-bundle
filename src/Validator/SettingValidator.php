@@ -6,6 +6,7 @@ use Exception;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
+use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 
 class SettingValidator extends ConstraintValidator
 {
@@ -18,6 +19,10 @@ class SettingValidator extends ConstraintValidator
      */
     public function validate(mixed $value, Constraint $constraint): void
     {
+        if (!$constraint instanceof Setting) {
+            throw new UnexpectedTypeException($constraint, Setting::class);
+        }
+
         $val = $this->manager->get($constraint->name);
         $check = match (strtoupper($constraint->comparator)) {
             '=', 'EQUALS' => $value === $val,

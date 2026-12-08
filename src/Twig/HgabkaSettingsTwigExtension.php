@@ -38,7 +38,7 @@ class HgabkaSettingsTwigExtension extends AbstractExtension
     {
         $type = $this->settingManager->getType($setting->getType());
 
-        return $type && $type->isVisible();
+        return $type->isVisible();
     }
 
     public function replaceSettings(?string $target, string $prefix = '', string $postfix = '', ?string $locale = null): ?string

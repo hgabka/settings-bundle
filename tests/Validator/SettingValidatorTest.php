@@ -20,11 +20,7 @@ class SettingValidatorTest extends ConstraintValidatorTestCase
 
     private function constraint(string $comparator): Setting
     {
-        $constraint = new Setting();
-        $constraint->name = 'limit';
-        $constraint->comparator = $comparator;
-
-        return $constraint;
+        return new Setting(name: 'limit', comparator: $comparator);
     }
 
     public function testEqualValuePasses(): void
@@ -53,5 +49,15 @@ class SettingValidatorTest extends ConstraintValidatorTestCase
     public function testValidatedByTheSettingValidator(): void
     {
         $this->assertSame(SettingValidator::class, (new Setting())->validatedBy());
+    }
+
+    public function testTheConstraintOptionsAreNamedArguments(): void
+    {
+        $constraint = new Setting(name: 'limit', comparator: '>', message: 'too small');
+
+        $this->assertSame('limit', $constraint->name);
+        $this->assertSame('>', $constraint->comparator);
+        $this->assertSame('too small', $constraint->message);
+        $this->assertSame('=', (new Setting(name: 'x'))->comparator, 'the comparator defaults to the equality');
     }
 }
