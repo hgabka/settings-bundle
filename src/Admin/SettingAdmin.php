@@ -95,7 +95,7 @@ class SettingAdmin extends AbstractAdmin
         $this->manager->clearCache();
     }
 
-    public function getModelName()
+    public function getModelName(): string
     {
         return 'hg_settings.admin.model_name';
     }
@@ -117,7 +117,7 @@ class SettingAdmin extends AbstractAdmin
         return $this->categories;
     }
 
-    public function useCategories()
+    public function useCategories(): bool
     {
         return count($this->getCategories()) > 0;
     }

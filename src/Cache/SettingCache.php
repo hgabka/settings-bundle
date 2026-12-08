@@ -44,10 +44,8 @@ class SettingCache
      * Visszaadja, hogy van-e beállítás minden paraméterként kapott néven.
      *
      * @param array $settingsArray
-     *
-     * @return bool
      */
-    public function hasSettings($settingsArray)
+    public function hasSettings($settingsArray): bool
     {
         $hasFlag = true;
 

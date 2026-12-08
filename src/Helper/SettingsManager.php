@@ -39,8 +39,6 @@ class SettingsManager
     /**
      * Magic method a getter cuccoknak.
      *
-     * @param mixed $method
-     * @param mixed $arguments
      *
      * @throws Exception
      */
@@ -72,10 +70,8 @@ class SettingsManager
 
     /**
      * Beállítás hozzáadása a cache-hez.
-     *
-     * @return bool
      */
-    public function addSettingToCache(Setting $setting)
+    public function addSettingToCache(Setting $setting): bool
     {
         $cache = $this->getCache();
         if ($cache->hasItem(self::CACHE_KEY)) {
@@ -94,10 +90,8 @@ class SettingsManager
 
     /**
      * Beállítás törlése a cache-ből.
-     *
-     * @return bool
      */
-    public function removeFromCache(?string $name)
+    public function removeFromCache(?string $name): bool
     {
         $cache = $this->getCache();
         if ($cache->hasItem(self::CACHE_KEY)) {
@@ -138,7 +132,6 @@ class SettingsManager
     }
 
     /**
-     * @param mixed      $name
      * @param null|mixed $defaultValue
      *
      * @return null|mixed
@@ -195,8 +188,6 @@ class SettingsManager
     }
 
     /**
-     * @param mixed $typeId
-     *
      * @return null|SettingTypeInterface
      */
     public function getType($typeId)
