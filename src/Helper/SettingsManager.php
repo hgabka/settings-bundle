@@ -39,8 +39,6 @@ class SettingsManager
     /**
      * Magic method a getter cuccoknak.
      *
-     * @param mixed $method
-     * @param mixed $arguments
      *
      * @throws Exception
      */
@@ -135,7 +133,6 @@ class SettingsManager
 
     /**
      * @param null|mixed $defaultValue
-     * @param mixed      $name
      *
      * @return null|mixed
      */
@@ -191,8 +188,6 @@ class SettingsManager
     }
 
     /**
-     * @param mixed $typeId
-     *
      * @return null|SettingTypeInterface
      */
     public function getType($typeId)
@@ -210,7 +205,7 @@ class SettingsManager
         throw new InvalidArgumentException(sprintf('The setting type with id "%s" does not exist. To create the type create a class that implements %s with the getId method returning this id', $typeId, SettingTypeInterface::class));
     }
 
-    public function setValuesByCultures(Setting $setting, $values): void
+    public function setValuesByCultures(Setting $setting, array $values): void
     {
         $type = $this->getType($setting->getType());
         foreach ($this->getLocales() as $locale) {

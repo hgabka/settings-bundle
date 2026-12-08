@@ -23,7 +23,7 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
         $this->authChecker = $authorizationChecker;
     }
 
-    public function setCreatorRole($creatorRole): void
+    public function setCreatorRole(?string $creatorRole): void
     {
         $this->creatorRole = $creatorRole;
     }

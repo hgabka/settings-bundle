@@ -111,7 +111,7 @@ class RedirectRouter implements RouterInterface
         return false;
     }
 
-    private function isPathInfoWildcardMatch($matchSegment): bool
+    private function isPathInfoWildcardMatch(string $matchSegment): bool
     {
         $path = $this->context->getPathInfo();
 
