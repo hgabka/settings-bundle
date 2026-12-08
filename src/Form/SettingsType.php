@@ -60,9 +60,6 @@ class SettingsType extends AbstractType
         }
     }
 
-    /**
-     * @return null|string
-     */
     public function getBlockPrefix(): string
     {
         return 'settings';

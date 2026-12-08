@@ -9,29 +9,14 @@ use Symfony\Component\Form\DataTransformerInterface;
  */
 interface SettingTypeInterface
 {
-    /**
-     * @return mixed
-     */
     public function getId(): string;
 
-    /**
-     * @return mixed
-     */
     public function getName(): string;
 
-    /**
-     * @return mixed
-     */
     public function getPriority(): ?int;
 
-    /**
-     * @return mixed
-     */
     public function getFormType(): string;
 
-    /**
-     * @return mixed
-     */
     public function getFormTypeOptions(): ?array;
 
     public function transformValue(mixed $value): mixed;

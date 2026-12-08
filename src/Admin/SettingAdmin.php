@@ -50,9 +50,6 @@ class SettingAdmin extends AbstractAdmin
         $this->doctrine = $doctrine;
     }
 
-    /**
-     * @return LabelAdmin
-     */
     public function setSecurity(Security $security): self
     {
         $this->security = $security;
@@ -60,9 +57,6 @@ class SettingAdmin extends AbstractAdmin
         return $this;
     }
 
-    /**
-     * @return LabelAdmin
-     */
     public function setEditorRole(?string $editorRole): self
     {
         $this->editorRole = $editorRole;
@@ -70,9 +64,6 @@ class SettingAdmin extends AbstractAdmin
         return $this;
     }
 
-    /**
-     * @return LabelAdmin
-     */
     public function setCreatorRole(?string $creatorRole): self
     {
         $this->creatorRole = $creatorRole;

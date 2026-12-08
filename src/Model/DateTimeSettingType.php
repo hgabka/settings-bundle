@@ -17,9 +17,6 @@ class DateTimeSettingType extends AbstractSettingType
         return 1;
     }
 
-    /**
-     * @return mixed|string
-     */
     public function getFormType(): string
     {
         return DateTimePickerType::class;

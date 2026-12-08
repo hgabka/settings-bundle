@@ -24,17 +24,11 @@ class BoolSettingType extends AbstractSettingType
         return CheckboxType::class;
     }
 
-    /**
-     * @return bool|mixed
-     */
     public function transformValue(mixed $value): bool
     {
         return (bool) $value;
     }
 
-    /**
-     * @return bool|mixed
-     */
     public function reverseTransformValue(mixed $value): bool
     {
         return (bool) $value;

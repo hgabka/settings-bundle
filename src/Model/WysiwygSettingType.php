@@ -11,17 +11,11 @@ class WysiwygSettingType extends AbstractSettingType
         return 'wysiwyg';
     }
 
-    /**
-     * @return null|int
-     */
     public function getPriority(): int
     {
         return 1;
     }
 
-    /**
-     * @return mixed|string
-     */
     public function getFormType(): string
     {
         return WysiwygType::class;

@@ -10,9 +10,6 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class DatetimeRangeSettingType extends AbstractSettingType
 {
-    /**
-     * @return mixed|string
-     */
     public function getId(): string
     {
         return 'datetimerange';
@@ -23,9 +20,6 @@ class DatetimeRangeSettingType extends AbstractSettingType
         return 1;
     }
 
-    /**
-     * @return mixed|string
-     */
     public function getFormType(): string
     {
         return DateTimeRangePickerType::class;
@@ -61,9 +55,6 @@ class DatetimeRangeSettingType extends AbstractSettingType
         ];
     }
 
-    /**
-     * @return mixed
-     */
     public function transformValue(mixed $value): ?string
     {
         if (empty($value)) {

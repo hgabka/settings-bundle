@@ -8,9 +8,6 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class DateRangeSettingType extends DatetimeRangeSettingType
 {
-    /**
-     * @return mixed|string
-     */
     public function getId(): string
     {
         return 'daterange';
@@ -21,9 +18,6 @@ class DateRangeSettingType extends DatetimeRangeSettingType
         return 1;
     }
 
-    /**
-     * @return mixed|string
-     */
     public function getFormType(): string
     {
         return DateRangePickerType::class;

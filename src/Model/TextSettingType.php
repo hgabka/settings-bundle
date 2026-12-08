@@ -6,25 +6,16 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 
 class TextSettingType extends AbstractSettingType
 {
-    /**
-     * @return mixed|string
-     */
     public function getId(): string
     {
         return 'text';
     }
 
-    /**
-     * @return null|int
-     */
     public function getPriority(): int
     {
         return 1;
     }
 
-    /**
-     * @return mixed|string
-     */
     public function getFormType(): string
     {
         return TextareaType::class;

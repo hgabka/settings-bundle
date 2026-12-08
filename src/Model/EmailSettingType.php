@@ -15,9 +15,6 @@ class EmailSettingType extends AbstractSettingType
         return 'email';
     }
 
-    /**
-     * @return null|int
-     */
     public function getPriority(): int
     {
         return 2;
