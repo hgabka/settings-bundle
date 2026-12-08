@@ -16,12 +16,12 @@ use Hgabka\SettingsBundle\Helper\SettingsManager;
 #[AsDoctrineListener(event: Events::postUpdate)]
 #[AsDoctrineListener(event: Events::postPersist)]
 #[AsDoctrineListener(event: Events::preRemove)]
-class SettingListener
+readonly class SettingListener
 {
     /**
      * SettingListener constructor.
      */
-    public function __construct(private readonly SettingsManager $settingsManager)
+    public function __construct(private SettingsManager $settingsManager)
     {
     }
 
