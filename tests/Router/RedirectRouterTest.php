@@ -6,7 +6,6 @@ use Doctrine\ORM\EntityRepository;
 use Hgabka\SettingsBundle\Entity\Redirect;
 use Hgabka\SettingsBundle\Router\RedirectRouter;
 use PHPUnit\Framework\TestCase;
-use Symfony\Bundle\FrameworkBundle\Controller\RedirectController;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RequestContext;
@@ -38,7 +37,7 @@ class RedirectRouterTest extends TestCase
 
         $match = $router->match('/old');
 
-        $this->assertSame(RedirectController::class . '::urlRedirectAction', $match['_controller']);
+        $this->assertSame(RedirectRouter::redirectController(), $match['_controller']);
         $this->assertSame('/new', $match['path']);
         $this->assertTrue($match['permanent']);
         $this->assertSame('_redirect_route_1', $match['_route']);

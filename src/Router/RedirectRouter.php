@@ -4,7 +4,8 @@ namespace Hgabka\SettingsBundle\Router;
 
 use Doctrine\ORM\EntityRepository;
 use Hgabka\SettingsBundle\Entity\Redirect;
-use Symfony\Bundle\FrameworkBundle\Controller\RedirectController;
+use Symfony\Bundle\FrameworkBundle\Controller\RedirectController as FrameworkRedirectController;
+use Symfony\Component\Routing\Controller\RedirectController as RoutingRedirectController;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
@@ -126,7 +127,7 @@ class RedirectRouter implements RouterInterface
         return new Route(
             $redirect->getOrigin(),
             [
-                '_controller' => RedirectController::class . '::urlRedirectAction',
+                '_controller' => self::redirectController(),
                 'path' => $redirect->getTarget(),
                 'permanent' => $redirect->isPermanent(),
             ],
@@ -149,9 +150,18 @@ class RedirectRouter implements RouterInterface
         $this->context->setPathInfo($targetPath);
 
         return new Route($url, [
-            '_controller' => RedirectController::class . '::urlRedirectAction',
+            '_controller' => self::redirectController(),
             'path' => $targetPath,
             'permanent' => $redirect->isPermanent(),
         ], [], ['utf8' => $needsUtf8]);
+    }
+
+    /**
+     * The controller that redirects to a path: from symfony/routing 8.2 on the one of the routing component,
+     * the framework bundle one is deprecated (and the only one before 8.2).
+     */
+    public static function redirectController(): string
+    {
+        return (class_exists(RoutingRedirectController::class) ? RoutingRedirectController::class : FrameworkRedirectController::class) . '::urlRedirectAction';
     }
 }
