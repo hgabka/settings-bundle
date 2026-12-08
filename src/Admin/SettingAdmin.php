@@ -26,7 +26,7 @@ class SettingAdmin extends AbstractAdmin
     public const CATEGORY_SESSION_KEY = 'hg_settings.category';
 
     /** @var null|ArrayCollection|SettingCategory[] */
-    protected $categories;
+    protected ?array $categories = null;
 
     protected ?Security $security = null;
 

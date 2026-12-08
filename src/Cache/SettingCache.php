@@ -11,7 +11,7 @@ class SettingCache
      *
      * @var sfFileCache
      */
-    private $cache = '';
+    private FilesystemCache|string $cache = '';
 
     public function __construct($cacheDir)
     {
