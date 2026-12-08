@@ -100,7 +100,7 @@ class RedirectRouter implements RouterInterface
     {
         $origin = $redirect->getOrigin();
         $matchSegment = substr($origin, 0, -1);
-        if ('/*' === substr($origin, -2)) {
+        if (str_ends_with($origin, '/*')) {
             return $this->isPathInfoWildcardMatch($matchSegment);
         }
 
