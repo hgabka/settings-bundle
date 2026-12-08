@@ -70,7 +70,7 @@
         "php": "^8.4",
         "a2lix/translation-form-bundle": "^3.0|^4.0",
         "doctrine/inflector": "^2.0",
-        "hgabka/utils-bundle": "^8.5",
+        "hgabka/utils-bundle": "^8.6",
         "stof/doctrine-extensions-bundle": "^1.7",
         "symfony/framework-bundle": "^7.0|^8.0"
     },
