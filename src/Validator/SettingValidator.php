@@ -19,25 +19,12 @@ class SettingValidator extends ConstraintValidator
     public function validate(mixed $value, Constraint $constraint): void
     {
         $val = $this->manager->get($constraint->name);
-        switch (strtoupper($constraint->comparator)) {
-            case '=':
-            case 'EQUALS':
-                $check = $value === $val;
-
-                break;
-            case '>':
-            case 'GREATER':
-                $check = $value > $val;
-
-                break;
-            case '<':
-            case 'LESSER':
-                $check = $value < $val;
-
-                break;
-            default:
-                throw new Exception('Invalid comparator');
-        }
+        $check = match (strtoupper($constraint->comparator)) {
+            '=', 'EQUALS' => $value === $val,
+            '>', 'GREATER' => $value > $val,
+            '<', 'LESSER' => $value < $val,
+            default => throw new Exception('Invalid comparator'),
+        };
         if (!$check) {
             $this->context
                 ->buildViolation($constraint->message)
