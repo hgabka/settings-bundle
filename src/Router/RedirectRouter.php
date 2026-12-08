@@ -3,7 +3,6 @@
 namespace Hgabka\SettingsBundle\Router;
 
 use Doctrine\ORM\EntityRepository;
-use Doctrine\Persistence\ObjectRepository;
 use Hgabka\SettingsBundle\Entity\Redirect;
 use Symfony\Bundle\FrameworkBundle\Controller\RedirectController;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -64,7 +63,6 @@ class RedirectRouter implements RouterInterface
 
     /**
      * Sets the request context.
-     *
      *
      * @api
      */

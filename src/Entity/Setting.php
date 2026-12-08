@@ -128,7 +128,6 @@ class Setting implements TranslatableInterface
     /**
      * Visszaadja a paraméterben kapott culture-höz tartozó értéket
      *
-     *
      * @return string - az érték
      */
     public function getValueByLocale(?string $locale = null): ?string
