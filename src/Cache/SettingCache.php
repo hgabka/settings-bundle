@@ -31,21 +31,18 @@ class SettingCache
     /**
      * Visszaadja, hogy van-e beállítás az adott néven.
      *
-     * @param string $settingName
      *
      * @return bool
      */
-    public function hasSetting($settingName)
+    public function hasSetting(string $settingName)
     {
         return $this->cache->contains($settingName);
     }
 
     /**
      * Visszaadja, hogy van-e beállítás minden paraméterként kapott néven.
-     *
-     * @param array $settingsArray
      */
-    public function hasSettings($settingsArray): bool
+    public function hasSettings(array $settingsArray): bool
     {
         $hasFlag = true;
 
@@ -61,11 +58,10 @@ class SettingCache
     /**
      * Visszaadja a beállítást.
      *
-     * @param string $settingName
      *
      * @return array
      */
-    public function getSetting($settingName): mixed
+    public function getSetting(string $settingName): mixed
     {
         // elkérjük a cahceből a beállítást és visszaalakítjuk tömbbé
         return unserialize($this->cache->fetch($settingName));
@@ -74,12 +70,10 @@ class SettingCache
     /**
      * Beállítja a beállítást.
      *
-     * @param string $settingName
-     * @param array  $value
      *
      * @return bool
      */
-    public function setSetting($settingName, $value)
+    public function setSetting(string $settingName, array $value)
     {
         // eltároljuk a cacheben a serializált tömböt
         return $this->cache->save($settingName, serialize($value));

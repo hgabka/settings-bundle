@@ -41,10 +41,7 @@ abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
         }
     }
 
-    /**
-     * @param array|Constraint $constraints
-     */
-    protected function addConstraintsToChild(SettingFormTypeEvent $event, string $name, $constraints): void
+    protected function addConstraintsToChild(SettingFormTypeEvent $event, string $name, array|Constraint $constraints): void
     {
         $builder = $event->getFormBuilder();
         if (!empty($options) && is_array($options) && $builder && $builder->has($name)) {
@@ -55,10 +52,7 @@ abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
         }
     }
 
-    /**
-     * @param array|Constraint $constraints
-     */
-    protected function addConstraints(SettingFormTypeEvent $event, $constraints): void
+    protected function addConstraints(SettingFormTypeEvent $event, array|Constraint $constraints): void
     {
         $builder = $event->getFormBuilder();
         if (!empty($options) && is_array($options) && $builder) {
