@@ -40,7 +40,7 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
         $setting = $event->getSetting();
         $type = $this->settingsManager->getType($setting->getType());
 
-        if (!$type || !$type->isVisible() || (!$setting->isVisible() && !$this->authChecker->isGranted($this->creatorRole))) {
+        if (!$type->isVisible() || (!$setting->isVisible() && !$this->authChecker->isGranted($this->creatorRole))) {
             $event->setFormBuilder(null);
             $event->stopPropagation();
 

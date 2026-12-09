@@ -11,7 +11,6 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Sonata\AdminBundle\Controller\CRUDController as Controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SettingAdminController extends Controller
@@ -31,7 +30,7 @@ class SettingAdminController extends Controller
     public function listAction(Request $request): Response
     {
         if (!$this->isGranted($this->getParameter('hg_settings.editor_role'))) {
-            throw new AccessDeniedException();
+            throw $this->createAccessDeniedException();
         }
         $manager = $this->settingsManager;
 
@@ -45,9 +44,9 @@ class SettingAdminController extends Controller
 
                 foreach ($form->getData() as $settingId => $values) {
                     $settingId = str_replace('s-', '', $settingId);
-                    $setting = $this->doctrine->getManager()->getRepository(Setting::class)->findOneBy(['id' => $settingId]);
+                    $setting = $this->doctrine->getRepository(Setting::class)->find($settingId);
 
-                    if (!$setting->getId()) {
+                    if (null === $setting) {
                         continue;
                     }
                     $type = $manager->getType($setting->getType());
@@ -88,13 +87,8 @@ class SettingAdminController extends Controller
 
     public function saveCategoryAction(Request $request): Response
     {
-        if ($this->admin->hasAccess('list')) {
-            $session = $request->getSession();
-
-            $key = SettingAdmin::CATEGORY_SESSION_KEY;
-
-            $queryCategory = $request->query->get('category');
-            $this->admin->setCategoryId($queryCategory);
+        if ($this->admin instanceof SettingAdmin && $this->admin->hasAccess('list')) {
+            $this->admin->setCategoryId($request->query->get('category'));
         }
 
         return new Response();

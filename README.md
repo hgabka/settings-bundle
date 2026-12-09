@@ -139,3 +139,10 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.5.1
 
 - `SettingValidator`: `match` a `switch` helyett; az `EventListener` `readonly class`.
+
+## 8.9.4
+
+- Javítás: a `SettingsType` üres alűrlapot adott egy listener által elrejtett beállításhoz (az űrlap mentése törölte az elrejtett beállítás értékét); a `BaseSettingFormTypeSubscriber` segédfüggvényei nem létező változókat használtak és sosem futottak le.
+- A `Setting` constraint opciói nevesített argumentumok (a Symfony 8 az opciók tömbjét figyelmen kívül hagyja), a validátor ellenőrzi a constraint típusát, a `SettingAdminController` nem hivatkozik hiányzó beállításra, a `SettingsManager` típusos (a `getType` nem ad `null`-t).
+- A `RedirectRouter` a routing komponens `RedirectController`-ét használja (a framework bundle-é a symfony/routing 8.2 óta elavult).
+- Minimum: `hgabka/utils-bundle` ^8.9.4.

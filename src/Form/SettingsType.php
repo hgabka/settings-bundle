@@ -5,7 +5,6 @@ namespace Hgabka\SettingsBundle\Form;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Event\SettingFormTypeEvent;
-use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -18,41 +17,28 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class SettingsType extends AbstractType
 {
     /**
-     * @var array|Setting[]
+     * @var Setting[]
      */
-    private $settings;
+    private array $settings;
 
-    private ?array $locales = null;
-
-    private ?array $types = null;
-
-    private ?SettingsManager $manager = null;
-
-    /**
-     * SettingsType constructor.
-     */
     public function __construct(
-        SettingsManager $settingsManager,
         Registry $entityManager,
-        private EventDispatcherInterface $dispatcher,
-        private HgabkaUtils $hgabkaUtils,
+        private readonly EventDispatcherInterface $dispatcher,
+        private readonly HgabkaUtils $hgabkaUtils,
     ) {
         $this->settings = $entityManager->getRepository(Setting::class)->getSettingsOrdered($this->hgabkaUtils->getCurrentLocale());
-        $this->locales = $settingsManager->getLocales();
-        $this->types = $settingsManager->getTypes();
-        $this->manager = $settingsManager;
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         foreach ($this->settings as $setting) {
-            $type = $this->manager->getType($setting->getType());
-            $oneForm = $builder->create('s-' . $setting->getId(), FormType::class, ['label' => false]);
-
-            $event = new SettingFormTypeEvent($setting, $oneForm);
+            $event = new SettingFormTypeEvent($setting, $builder->create('s-' . $setting->getId(), FormType::class, ['label' => false]));
             $this->dispatcher->dispatch($event, SettingFormTypeEvent::EVENT_FORM_ADD);
 
-            if (empty($oneForm)) {
+            // a listener that hides the setting (it is not visible for the user) takes the builder away: such a
+            // setting gets no sub-form at all, otherwise saving the form would wipe its value
+            $oneForm = $event->getFormBuilder();
+            if (null === $oneForm) {
                 continue;
             }
 

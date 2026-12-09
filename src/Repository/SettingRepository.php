@@ -2,8 +2,8 @@
 
 namespace Hgabka\SettingsBundle\Repository;
 
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityRepository;
-use Doctrine\ORM\Query;
 
 /**
  * SettingRepository.
@@ -23,7 +23,7 @@ class SettingRepository extends EntityRepository
         return $this
             ->createQueryBuilder('s')
             ->getQuery()
-            ->getResult(Query::HYDRATE_ARRAY)
+            ->getResult(AbstractQuery::HYDRATE_ARRAY)
         ;
     }
 
