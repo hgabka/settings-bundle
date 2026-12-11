@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\Tests\Router;
 
 use Doctrine\ORM\EntityRepository;
+use ReflectionProperty;
 use Hgabka\SettingsBundle\Entity\Redirect;
 use Hgabka\SettingsBundle\Router\RedirectRouter;
 use PHPUnit\Framework\TestCase;
@@ -14,8 +15,8 @@ class RedirectRouterTest extends TestCase
 {
     private function redirect(int $id, string $origin, string $target, bool $permanent = false, ?string $domain = null): Redirect
     {
-        $redirect = (new Redirect())->setOrigin($origin)->setTarget($target)->setPermanent($permanent)->setDomain($domain);
-        (new \ReflectionProperty(Redirect::class, 'id'))->setValue($redirect, $id);
+        $redirect = new Redirect()->setOrigin($origin)->setTarget($target)->setPermanent($permanent)->setDomain($domain);
+        new ReflectionProperty(Redirect::class, 'id')->setValue($redirect, $id);
 
         return $redirect;
     }
@@ -26,7 +27,7 @@ class RedirectRouterTest extends TestCase
         $repository->method('findAll')->willReturn($redirects);
 
         $router = new RedirectRouter($repository);
-        $router->setContext((new RequestContext())->setPathInfo($pathInfo));
+        $router->setContext(new RequestContext()->setPathInfo($pathInfo));
 
         return $router;
     }

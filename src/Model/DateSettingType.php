@@ -17,6 +17,9 @@ class DateSettingType extends DateTimeSettingType
         return DatePickerType::class;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         return ['format' => 'yyyy. MMMM d.'];

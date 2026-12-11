@@ -13,6 +13,9 @@ abstract class AbstractTranslatedEnumSettingType extends AbstractSettingType
         return TranslatedEnumType::class;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         $options = [
@@ -26,6 +29,9 @@ abstract class AbstractTranslatedEnumSettingType extends AbstractSettingType
         return $options;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getChoiceOptions(): array
     {
         return [

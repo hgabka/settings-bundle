@@ -23,6 +23,9 @@ class DateRangeSettingType extends DatetimeRangeSettingType
         return DateRangePickerType::class;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         return [

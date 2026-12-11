@@ -25,6 +25,9 @@ class DatetimeRangeSettingType extends AbstractSettingType
         return DateTimeRangePickerType::class;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         return [
@@ -73,6 +76,9 @@ class DatetimeRangeSettingType extends AbstractSettingType
         return unserialize($value);
     }
 
+    /**
+     * @return null|DataTransformerInterface<mixed, mixed>
+     */
     public function getFormTransformer(): ?DataTransformerInterface
     {
         return new CallbackTransformer(

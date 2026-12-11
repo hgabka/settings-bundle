@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\Tests\Form;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use ReflectionProperty;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Event\SettingFormTypeEvent;
 use Hgabka\SettingsBundle\Form\SettingsType;
@@ -18,7 +19,7 @@ class SettingsTypeTest extends TestCase
     private function setting(int $id): Setting
     {
         $setting = new Setting();
-        (new \ReflectionProperty(Setting::class, 'id'))->setValue($setting, $id);
+        new ReflectionProperty(Setting::class, 'id')->setValue($setting, $id);
 
         return $setting->setType('text');
     }

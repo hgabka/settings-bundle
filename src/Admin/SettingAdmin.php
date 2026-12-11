@@ -20,6 +20,9 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 use function count;
 
+/**
+ * @extends AbstractAdmin<Setting>
+ */
 class SettingAdmin extends AbstractAdmin
 {
     public const string CATEGORY_SESSION_KEY = 'hg_settings.category';
@@ -90,18 +93,22 @@ class SettingAdmin extends AbstractAdmin
         return 'hg_settings.admin.model_name';
     }
 
-    public function getCategories(): ?array
+    /**
+     * @return list<SettingCategory>
+     */
+    public function getCategories(): array
     {
         if (null === $this->categories) {
-            $this->categories =
-                $this
-                    ->doctrine
-                    ->getRepository(SettingCategory::class)
-                    ->createQueryBuilder('c')
-                    ->orderBy('c.position')
-                    ->getQuery()
-                    ->getResult()
+            /** @var list<SettingCategory> $categories */
+            $categories = $this
+                ->doctrine
+                ->getRepository(SettingCategory::class)
+                ->createQueryBuilder('c')
+                ->orderBy('c.position')
+                ->getQuery()
+                ->getResult()
             ;
+            $this->categories = $categories;
         }
 
         return $this->categories;
@@ -112,7 +119,7 @@ class SettingAdmin extends AbstractAdmin
         return count($this->getCategories()) > 0;
     }
 
-    public function getActiveCategoryId()
+    public function getActiveCategoryId(): int|string|null
     {
         if (!$this->useCategories()) {
             return null;
@@ -125,7 +132,7 @@ class SettingAdmin extends AbstractAdmin
         return $session->get($key, null);
     }
 
-    public function setCategoryId($categoryId): void
+    public function setCategoryId(int|string|null $categoryId): void
     {
         $key = static::CATEGORY_SESSION_KEY;
 
@@ -179,14 +186,14 @@ class SettingAdmin extends AbstractAdmin
         return [];
     }
 
-    protected function configureFormFields(FormMapper $formMapper): void
+    protected function configureFormFields(FormMapper $form): void
     {
-        $formMapper
+        $form
             ->add('name', null, ['label' => 'hg_settings.label.name'])
         ;
 
         if ($this->useCategories()) {
-            $formMapper
+            $form
                 ->add('category', EntityType::class, [
                     'label' => 'hg_settings.label.category',
                     'placeholder' => '',
@@ -199,7 +206,7 @@ class SettingAdmin extends AbstractAdmin
                 ])
             ;
         }
-        $formMapper
+        $form
             ->add('type', ChoiceType::class, [
                 'label' => 'hg_settings.label.type',
                 'choices' => $this->manager->getTypeChoices(),

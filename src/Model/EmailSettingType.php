@@ -25,6 +25,9 @@ class EmailSettingType extends AbstractSettingType
         return EmailType::class;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         return [
