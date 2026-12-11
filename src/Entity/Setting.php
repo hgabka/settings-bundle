@@ -24,7 +24,7 @@ class Setting implements TranslatableInterface
     protected ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: SettingCategory::class, inversedBy: 'settings')]
-    #[ORM\JoinColumn(onDelete: 'SET NULL', nullable: true)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     protected ?SettingCategory $category = null;
 
     #[ORM\Column(name: 'name', type: 'string', nullable: false)]
@@ -49,10 +49,12 @@ class Setting implements TranslatableInterface
     protected ?string $generalValue = null;
 
     /**
+     * @var Collection<int, SettingTranslation>
+     *
      * @Hgabka\Translations(targetEntity="Hgabka\SettingsBundle\Entity\SettingTranslation")
      */
     #[Hgabka\Translations(targetEntity: SettingTranslation::class)]
-    private Collection|array|null $translations;
+    private Collection $translations; // @phpstan-ignore property.onlyWritten
 
     /**
      * constructor.

@@ -16,7 +16,7 @@ class ExtensionTest extends TestCase
 {
     public function testRoleDefaults(): void
     {
-        $config = (new Processor())->processConfiguration(new Configuration(), []);
+        $config = new Processor()->processConfiguration(new Configuration(), []);
 
         $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN'], $config);
     }
@@ -24,7 +24,7 @@ class ExtensionTest extends TestCase
     public function testRolesBecomeParameters(): void
     {
         $container = new ContainerBuilder();
-        (new HgabkaSettingsExtension())->load([['editor_role' => 'ROLE_E', 'creator_role' => 'ROLE_C']], $container);
+        new HgabkaSettingsExtension()->load([['editor_role' => 'ROLE_E', 'creator_role' => 'ROLE_C']], $container);
 
         $this->assertSame('ROLE_E', $container->getParameter('hg_settings.editor_role'));
         $this->assertSame('ROLE_C', $container->getParameter('hg_settings.creator_role'));
@@ -33,7 +33,7 @@ class ExtensionTest extends TestCase
     public function testSettingTypesAreAutoconfigured(): void
     {
         $container = new ContainerBuilder();
-        (new HgabkaSettingsExtension())->load([[]], $container);
+        new HgabkaSettingsExtension()->load([[]], $container);
 
         $conditionals = $container->getAutoconfiguredInstanceof();
         $this->assertArrayHasKey(SettingTypeInterface::class, $conditionals);
@@ -44,10 +44,10 @@ class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->setDefinition(SettingsManager::class, new Definition(SettingsManager::class));
-        $container->setDefinition('type.bool', (new Definition(BoolSettingType::class))->addTag('hg_setting.setting_type', ['alias' => 'b']));
-        $container->setDefinition('type.other', (new Definition(BoolSettingType::class))->addTag('hg_setting.setting_type'));
+        $container->setDefinition('type.bool', new Definition(BoolSettingType::class)->addTag('hg_setting.setting_type', ['alias' => 'b']));
+        $container->setDefinition('type.other', new Definition(BoolSettingType::class)->addTag('hg_setting.setting_type'));
 
-        (new HgabkaSettingsExtension())->process($container);
+        new HgabkaSettingsExtension()->process($container);
 
         $calls = $container->getDefinition(SettingsManager::class)->getMethodCalls();
         $this->assertCount(2, $calls);
@@ -60,7 +60,7 @@ class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new HgabkaSettingsExtension())->process($container);
+        new HgabkaSettingsExtension()->process($container);
 
         $this->assertFalse($container->has(SettingsManager::class));
     }

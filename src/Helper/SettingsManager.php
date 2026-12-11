@@ -12,6 +12,8 @@ use InvalidArgumentException;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\Validator\Constraint;
 
+use function array_key_exists;
+
 use const PHP_INT_MAX;
 
 /**
@@ -21,12 +23,15 @@ class SettingsManager
 {
     public const string CACHE_KEY = 'systemsettings';
 
+    /** @var null|array<string, array{type: null|string, value: array<string, mixed>}> */
     protected ?array $settings = null;
 
     protected ?FilesystemAdapter $cache = null;
 
+    /** @var array<int|string, SettingTypeInterface> the types by their aliases */
     protected array $types = [];
 
+    /** @var array<string, array<string, mixed>> */
     protected array $cachedValues = [];
 
     /**
@@ -41,9 +46,12 @@ class SettingsManager
      *
      * @throws Exception
      */
+    /**
+     * @param list<mixed> $arguments
+     */
     public function __call(string $method, array $arguments): mixed
     {
-        if ('get' !== substr($method, 0, 3)) {
+        if (!str_starts_with($method, 'get')) {
             throw new Exception('Ismeretlen, vagy nem elerheto metodus: ' . self::class . '::' . $method);
         }
         $property = substr($method, 3);
@@ -96,7 +104,7 @@ class SettingsManager
         if ($cache->hasItem(self::CACHE_KEY)) {
             $item = $cache->getItem(self::CACHE_KEY);
             $data = $item->get() ?? [];
-            if (\array_key_exists($name, $data)) {
+            if (array_key_exists($name, $data)) {
                 unset($data[$name]);
             }
             $item->set($data);
@@ -114,6 +122,9 @@ class SettingsManager
         $cache->clear();
     }
 
+    /**
+     * @return array<string, array{type: null|string, value: array<string, mixed>}>
+     */
     public function regenerateCache(): array
     {
         $this->clearCache();
@@ -139,7 +150,7 @@ class SettingsManager
             $this->settings = $this->getCacheData();
         }
 
-        if (\array_key_exists($name, $this->settings)) {
+        if (array_key_exists($name, $this->settings)) {
             $locale = $this->utils->getCurrentLocale($locale);
 
             $data = $this->settings[$name];
@@ -151,6 +162,9 @@ class SettingsManager
         return $defaultValue;
     }
 
+    /**
+     * @return array<string>
+     */
     public function getLocales(): array
     {
         return $this->utils->getAvailableLocales();
@@ -159,7 +173,7 @@ class SettingsManager
     public function addType(SettingTypeInterface $type, string $alias): void
     {
         $this->types[$alias] = $type;
-        usort($this->types, static function ($type1, $type2) {
+        uasort($this->types, static function (SettingTypeInterface $type1, SettingTypeInterface $type2): int {
             $p1 = null === $type1->getPriority() ? PHP_INT_MAX : $type1->getPriority();
             $p2 = null === $type2->getPriority() ? PHP_INT_MAX : $type2->getPriority();
 
@@ -167,11 +181,17 @@ class SettingsManager
         });
     }
 
+    /**
+     * @return array<int|string, SettingTypeInterface>
+     */
     public function getTypes(): array
     {
         return $this->types;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getTypeChoices(): array
     {
         $res = [];
@@ -202,6 +222,9 @@ class SettingsManager
         throw new InvalidArgumentException(sprintf('The setting type with id "%s" does not exist. To create the type create a class that implements %s with the getId method returning this id', $typeId, SettingTypeInterface::class));
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
     public function setValuesByCultures(Setting $setting, array $values): void
     {
         $type = $this->getType($setting->getType());
@@ -210,6 +233,10 @@ class SettingsManager
         }
     }
 
+    /**
+     * @param array<string, mixed>              $options
+     * @param null|array<Constraint>|Constraint $constraints
+     */
     public function addConstraints(array &$options, array|Constraint|null $constraints, bool $setUnique = true): void
     {
         if (empty($constraints)) {
@@ -236,6 +263,9 @@ class SettingsManager
         }
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function removeConstraint(array &$options, Constraint $constraint): void
     {
         if (empty($options['constraints'])) {
@@ -250,6 +280,9 @@ class SettingsManager
         $options['constraints'] = array_values($options['constraints']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getValues(?string $locale = null): array
     {
         $locale = $this->utils->getCurrentLocale($locale);
@@ -294,10 +327,12 @@ class SettingsManager
         return $this->cache;
     }
 
+    /**
+     * @return array{value: array<string, mixed>, type: null|string}
+     */
     protected function convertToCache(Setting $setting): array
     {
         $res = ['value' => [], 'type' => $setting->getType()];
-        $type = $this->getType($setting->getType());
         foreach ($this->getLocales() as $locale) {
             if ($setting->isCultureAware()) {
                 $res['value'][$locale] = $setting->getValue($locale);

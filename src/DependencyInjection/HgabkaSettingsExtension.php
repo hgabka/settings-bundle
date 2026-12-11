@@ -2,6 +2,7 @@
 
 namespace Hgabka\SettingsBundle\DependencyInjection;
 
+use Exception;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Hgabka\SettingsBundle\Model\SettingTypeInterface;
 use Symfony\Component\Config\FileLocator;
@@ -20,6 +21,8 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
 {
     /**
      * {@inheritdoc}
+     *
+     * @throws Exception
      */
     public function load(array $configs, ContainerBuilder $container): void
     {

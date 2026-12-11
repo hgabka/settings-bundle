@@ -29,7 +29,7 @@ class HgabkaSettingsTwigExtension extends AbstractExtension
         ];
     }
 
-    public function getSetting(string $slug, ?string $locale = null)
+    public function getSetting(string $slug, ?string $locale = null): mixed
     {
         return $this->settingManager->get($slug, $locale);
     }

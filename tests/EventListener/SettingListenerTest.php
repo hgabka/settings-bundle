@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\Tests\EventListener;
 
 use Doctrine\ORM\EntityManagerInterface;
+use stdClass;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
@@ -20,7 +21,7 @@ class SettingListenerTest extends TestCase
 
     public function testPersistAndUpdateRefreshTheCache(): void
     {
-        $setting = (new Setting())->setName('a');
+        $setting = new Setting()->setName('a');
         $manager = $this->createMock(SettingsManager::class);
         $manager->expects($this->exactly(2))->method('addSettingToCache')->with($setting);
 
@@ -34,7 +35,7 @@ class SettingListenerTest extends TestCase
         $manager = $this->createMock(SettingsManager::class);
         $manager->expects($this->once())->method('removeFromCache')->with('a');
 
-        (new SettingListener($manager))->preRemove(new PreRemoveEventArgs((new Setting())->setName('a'), $this->em()));
+        new SettingListener($manager)->preRemove(new PreRemoveEventArgs(new Setting()->setName('a'), $this->em()));
     }
 
     public function testOtherEntitiesAreIgnored(): void
@@ -44,8 +45,8 @@ class SettingListenerTest extends TestCase
         $manager->expects($this->never())->method('removeFromCache');
 
         $listener = new SettingListener($manager);
-        $listener->postPersist(new PostPersistEventArgs(new \stdClass(), $this->em()));
-        $listener->postUpdate(new PostUpdateEventArgs(new \stdClass(), $this->em()));
-        $listener->preRemove(new PreRemoveEventArgs(new \stdClass(), $this->em()));
+        $listener->postPersist(new PostPersistEventArgs(new stdClass(), $this->em()));
+        $listener->postUpdate(new PostUpdateEventArgs(new stdClass(), $this->em()));
+        $listener->preRemove(new PreRemoveEventArgs(new stdClass(), $this->em()));
     }
 }

@@ -19,6 +19,9 @@ abstract class AbstractSettingType implements SettingTypeInterface
         return null;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         return [];
@@ -49,6 +52,9 @@ abstract class AbstractSettingType implements SettingTypeInterface
         return true;
     }
 
+    /**
+     * @return null|DataTransformerInterface<mixed, mixed>
+     */
     public function getFormTransformer(): ?DataTransformerInterface
     {
         return null;

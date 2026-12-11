@@ -23,7 +23,7 @@ class SettingCategoryTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\SettingsBundle\Entity\SettingCategory")
      */
     #[Hgabka\Translatable(targetEntity: SettingCategory::class)]
-    private ?TranslatableInterface $translatable = null;
+    private ?TranslatableInterface $translatable = null; // @phpstan-ignore property.unusedType
 
     public function getName(): ?string
     {

@@ -16,7 +16,7 @@ class SettingTest extends TestCase
 
     public function testValueByLocaleDependsOnCultureAwareness(): void
     {
-        $setting = (new Setting())->setGeneralValue('general');
+        $setting = new Setting()->setGeneralValue('general');
         $setting->translate('hu')->setValue('magyar');
 
         $this->assertFalse($setting->isCultureAware());
@@ -42,7 +42,7 @@ class SettingTest extends TestCase
 
     public function testRedirectAccessors(): void
     {
-        $redirect = (new Redirect())->setDomain('example.com')->setOrigin('/old')->setTarget('/new')->setPermanent(true);
+        $redirect = new Redirect()->setDomain('example.com')->setOrigin('/old')->setTarget('/new')->setPermanent(true);
 
         $this->assertSame(['example.com', '/old', '/new', true], [
             $redirect->getDomain(), $redirect->getOrigin(), $redirect->getTarget(), $redirect->isPermanent(),

@@ -3,6 +3,11 @@
 namespace Hgabka\SettingsBundle\Tests\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use RecursiveIteratorIterator;
+use Exception;
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use InvalidArgumentException;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
@@ -31,7 +36,7 @@ class SettingsManagerTest extends TestCase
         if (!is_dir($this->cacheDir)) {
             return;
         }
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->cacheDir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->cacheDir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($this->cacheDir);
@@ -39,7 +44,7 @@ class SettingsManagerTest extends TestCase
 
     private function setting(string $name, string $type, ?string $general, array $translated = []): Setting
     {
-        $setting = (new Setting())->setName($name)->setType($type)->setGeneralValue($general)->setCultureAware([] !== $translated);
+        $setting = new Setting()->setName($name)->setType($type)->setGeneralValue($general)->setCultureAware([] !== $translated);
         foreach ($translated as $locale => $value) {
             $setting->translate($locale)->setValue($value);
         }
@@ -122,7 +127,7 @@ class SettingsManagerTest extends TestCase
 
     public function testMagicCallRejectsOtherVerbs(): void
     {
-        $this->expectException(\Exception::class);
+        $this->expectException(Exception::class);
         $this->manager()->setSiteName('x');
     }
 
@@ -202,21 +207,26 @@ class SettingsManagerTest extends TestCase
         $this->assertSame(['string', 'integer', 'bool'], array_values($manager->getTypeChoices()));
     }
 
+    public function testTheTypesKeepTheirAliasesAfterTheSorting(): void
+    {
+        $this->assertSame(['string', 'integer', 'bool'], array_keys($this->manager()->getTypes()));
+    }
+
     public function testUnknownTypeIsRejected(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->manager()->getType('nope');
     }
 
     public function testEmptyTypeIsRejected(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->manager()->getType('');
     }
 
     public function testSetValuesByCulturesTransformsPerLocale(): void
     {
-        $setting = (new Setting())->setType('integer')->setCultureAware(true);
+        $setting = new Setting()->setType('integer')->setCultureAware(true);
 
         $this->manager()->setValuesByCultures($setting, ['hu' => '12', 'en' => '']);
 

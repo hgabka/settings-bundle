@@ -10,6 +10,7 @@ abstract class AbstractChoiceSettingType extends AbstractSettingType
 {
     protected ?string $choiceLoaderClass = null;
 
+    /** @var null|array<string, mixed> */
     protected ?array $choices = null;
 
     public function getFormType(): string
@@ -17,6 +18,9 @@ abstract class AbstractChoiceSettingType extends AbstractSettingType
         return ChoiceType::class;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         $options = [];
@@ -33,6 +37,9 @@ abstract class AbstractChoiceSettingType extends AbstractSettingType
         return $options;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getChoiceOptions(): array
     {
         return [

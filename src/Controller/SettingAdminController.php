@@ -13,9 +13,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @extends Controller<Setting>
+ */
 class SettingAdminController extends Controller
 {
-    /** @var SettingsManager * */
     protected ?SettingsManager $settingsManager = null;
 
     public function __construct(
@@ -77,7 +79,7 @@ class SettingAdminController extends Controller
         $settings = $creator ? $repo->getSettingsOrdered($this->hgabkaUtils->getCurrentLocale()) : $repo->getVisibleSettings($this->hgabkaUtils->getCurrentLocale());
 
         return
-            $this->renderWithExtraParams('@HgabkaSettings/SettingAdmin/list.html.twig', [
+            $this->render('@HgabkaSettings/SettingAdmin/list.html.twig', [
                 'settings' => $settings,
                 'form' => $form->createView(),
                 'action' => 'list',

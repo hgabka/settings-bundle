@@ -21,6 +21,9 @@ class IntegerSettingType extends AbstractSettingType
         return IntegerType::class;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getFormTypeOptions(): array
     {
         return ['attr' => [

@@ -19,22 +19,30 @@ class RedirectRouter implements RouterInterface
 
     private ?RouteCollection $routeCollection = null;
 
+    /**
+     * @param EntityRepository<Redirect> $redirectRepository
+     */
     public function __construct(private readonly EntityRepository $redirectRepository)
     {
         $this->context = new RequestContext();
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
     {
         throw new RouteNotFoundException('You cannot generate a url from a redirect');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function match(string $pathinfo): array
     {
         $urlMatcher = new UrlMatcher($this->getRouteCollection(), $this->getContext());
-        $result = $urlMatcher->match($pathinfo);
 
-        return $result;
+        return $urlMatcher->match($pathinfo);
     }
 
     /**
@@ -119,7 +127,7 @@ class RedirectRouter implements RouterInterface
     {
         $path = $this->context->getPathInfo();
 
-        return strstr($path, $matchSegment);
+        return str_contains($path, $matchSegment);
     }
 
     private function createRoute(Redirect $redirect): Route

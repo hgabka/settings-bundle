@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\Tests\Model;
 
 use Hgabka\SettingsBundle\Model\AbstractSettingType;
+use DateTime;
 use Hgabka\SettingsBundle\Model\BoolSettingType;
 use Hgabka\SettingsBundle\Model\DateRangeSettingType;
 use Hgabka\SettingsBundle\Model\DateSettingType;
@@ -90,16 +91,16 @@ class SettingTypesTest extends TestCase
 
     public function testNumericConversion(): void
     {
-        $this->assertSame(12, (new IntegerSettingType())->transformValue('12.9'));
-        $this->assertSame(12, (new IntegerSettingType())->reverseTransformValue('12'));
-        $this->assertSame(1.5, (new NumberSettingType())->transformValue('1.5'));
-        $this->assertSame(0.0, (new NumberSettingType())->reverseTransformValue(null));
+        $this->assertSame(12, new IntegerSettingType()->transformValue('12.9'));
+        $this->assertSame(12, new IntegerSettingType()->reverseTransformValue('12'));
+        $this->assertSame(1.5, new NumberSettingType()->transformValue('1.5'));
+        $this->assertSame(0.0, new NumberSettingType()->reverseTransformValue(null));
     }
 
     public function testDateRoundTrip(): void
     {
         $type = new DateSettingType();
-        $date = new \DateTime('2024-05-06 13:14:15');
+        $date = new DateTime('2024-05-06 13:14:15');
 
         $this->assertSame('2024-05-06', $type->transformValue($date));
         $this->assertSame('2024-05-06', $type->reverseTransformValue('2024-05-06')->format('Y-m-d'));
@@ -111,7 +112,7 @@ class SettingTypesTest extends TestCase
     {
         $type = new DateTimeSettingType();
 
-        $this->assertSame('2024-05-06 13:14', $type->transformValue(new \DateTime('2024-05-06 13:14:15')));
+        $this->assertSame('2024-05-06 13:14', $type->transformValue(new DateTime('2024-05-06 13:14:15')));
         $this->assertSame('2024-05-06 13:14', $type->reverseTransformValue('2024-05-06 13:14')->format('Y-m-d H:i'));
         $this->assertNull($type->transformValue(''));
         $this->assertSame('', $type->reverseTransformValue(''));
@@ -120,7 +121,7 @@ class SettingTypesTest extends TestCase
     public function testRangeIsStoredSerialized(): void
     {
         $type = new DatetimeRangeSettingType();
-        $range = ['from' => new \DateTime('2024-01-01'), 'to' => new \DateTime('2024-02-01')];
+        $range = ['from' => new DateTime('2024-01-01'), 'to' => new DateTime('2024-02-01')];
 
         $stored = $type->transformValue($range);
 
@@ -131,7 +132,7 @@ class SettingTypesTest extends TestCase
 
     public function testRangeFormTransformerMapsFromToToStartEnd(): void
     {
-        $transformer = (new DatetimeRangeSettingType())->getFormTransformer();
+        $transformer = new DatetimeRangeSettingType()->getFormTransformer();
 
         $this->assertSame(['start' => 1, 'end' => 2], $transformer->transform(['from' => 1, 'to' => 2]));
         $this->assertSame(['from' => 1, 'to' => 2], $transformer->reverseTransform(['start' => 1, 'end' => 2]));
@@ -153,7 +154,7 @@ class SettingTypesTest extends TestCase
         $context = $this->createMock(ExecutionContextInterface::class);
         $context->expects($this->once())->method('buildViolation')->with('A kezdődátum nem lehet későbbi a végdátumnál')->willReturn($builder);
 
-        ($constraint->callback)(['from' => new \DateTime('2024-02-01'), 'to' => new \DateTime('2024-01-01')], $context);
+        ($constraint->callback)(['from' => new DateTime('2024-02-01'), 'to' => new DateTime('2024-01-01')], $context);
     }
 
     public function testRangeValidationAcceptsValidAndIncompleteRanges(): void
@@ -162,14 +163,14 @@ class SettingTypesTest extends TestCase
         $context = $this->createMock(ExecutionContextInterface::class);
         $context->expects($this->never())->method('buildViolation');
 
-        ($constraint->callback)(['from' => new \DateTime('2024-01-01'), 'to' => new \DateTime('2024-02-01')], $context);
-        ($constraint->callback)(['from' => new \DateTime('2024-01-01'), 'to' => null], $context);
+        ($constraint->callback)(['from' => new DateTime('2024-01-01'), 'to' => new DateTime('2024-02-01')], $context);
+        ($constraint->callback)(['from' => new DateTime('2024-01-01'), 'to' => null], $context);
         ($constraint->callback)([], $context);
     }
 
     public function testEmailTypeValidatesAddresses(): void
     {
-        $options = (new EmailSettingType())->getFormTypeOptions();
+        $options = new EmailSettingType()->getFormTypeOptions();
 
         $this->assertInstanceOf(Email::class, $options['constraints'][0]);
     }

@@ -27,13 +27,16 @@ class SettingCategory implements TranslatableInterface
     private ?int $position = null;
 
     /**
+     * @var Collection<int, SettingCategoryTranslation>
+     *
      * @Hgabka\Translations(targetEntity="Hgabka\SettingsBundle\Entity\SettingCategoryTranslation")
      */
     #[Hgabka\Translations(targetEntity: SettingCategoryTranslation::class)]
-    private Collection|array|null $translations;
+    private Collection $translations; // @phpstan-ignore property.onlyWritten
 
+    /** @var Collection<int, Setting> */
     #[ORM\OneToMany(targetEntity: Setting::class, mappedBy: 'category')]
-    private Collection|array|null $settings;
+    private Collection $settings;
 
     /**
      * constructor.
@@ -78,7 +81,10 @@ class SettingCategory implements TranslatableInterface
         return SettingCategoryTranslation::class;
     }
 
-    public function getSettings(): Collection|array|null
+    /**
+     * @return Collection<int, Setting>
+     */
+    public function getSettings(): Collection
     {
         return $this->settings;
     }
