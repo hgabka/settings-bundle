@@ -146,3 +146,7 @@ MIT, lásd: [LICENSE](LICENSE).
 - A `Setting` constraint opciói nevesített argumentumok (a Symfony 8 az opciók tömbjét figyelmen kívül hagyja), a validátor ellenőrzi a constraint típusát, a `SettingAdminController` nem hivatkozik hiányzó beállításra, a `SettingsManager` típusos (a `getType` nem ad `null`-t).
 - A `RedirectRouter` a routing komponens `RedirectController`-ét használja (a framework bundle-é a symfony/routing 8.2 óta elavult).
 - Minimum: `hgabka/utils-bundle` ^8.9.4.
+
+## 8.10.0
+
+- Kódkarbantartás: PHPStan 5-7. szint hibamentes; javítás: a típus-aliasok rendezése (`uasort`).
