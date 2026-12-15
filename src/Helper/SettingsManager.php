@@ -9,7 +9,8 @@ use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Model\SettingTypeInterface;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
-use Symfony\Component\Cache\Adapter\FilesystemAdapter;
+use Psr\Cache\CacheItemInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Validator\Constraint;
 
 use function array_key_exists;
@@ -26,8 +27,6 @@ class SettingsManager
     /** @var null|array<string, array{type: null|string, value: array<string, mixed>}> */
     protected ?array $settings = null;
 
-    protected ?FilesystemAdapter $cache = null;
-
     /** @var array<int|string, SettingTypeInterface> the types by their aliases */
     protected array $types = [];
 
@@ -37,8 +36,16 @@ class SettingsManager
     /**
      * SettingsManager constructor.
      */
-    public function __construct(protected readonly Registry $doctrine, protected readonly HgabkaUtils $utils, protected string $cacheDir)
-    {
+    /**
+     * @param CacheItemPoolInterface $cache    the pool of the settings (hgabka_settings.cache.pool); the manager owns only its own key in it
+     * @param null|int               $cacheTtl lifetime of the cached settings in seconds, null: until they are cleared
+     */
+    public function __construct(
+        protected readonly Registry $doctrine,
+        protected readonly HgabkaUtils $utils,
+        protected readonly CacheItemPoolInterface $cache,
+        protected readonly ?int $cacheTtl = null,
+    ) {
     }
 
     /**
@@ -67,12 +74,11 @@ class SettingsManager
      */
     public function getCacheData(): array
     {
-        $cache = $this->getCache();
-        if (!$cache->hasItem(self::CACHE_KEY)) {
+        if (!$this->cache->hasItem(self::CACHE_KEY)) {
             return $this->regenerateCache();
         }
 
-        return $cache->getItem(self::CACHE_KEY)->get() ?? [];
+        return $this->cache->getItem(self::CACHE_KEY)->get() ?? [];
     }
 
     /**
@@ -80,16 +86,13 @@ class SettingsManager
      */
     public function addSettingToCache(Setting $setting): bool
     {
-        $cache = $this->getCache();
-        if ($cache->hasItem(self::CACHE_KEY)) {
-            $item = $cache->getItem(self::CACHE_KEY);
+        if ($this->cache->hasItem(self::CACHE_KEY)) {
+            $item = $this->cache->getItem(self::CACHE_KEY);
 
             $data = $item->get() ?? [];
             $data[$setting->getName()] = $this->convertToCache($setting);
 
-            $item->set($data);
-
-            return $cache->save($item);
+            return $this->store($item, $data);
         }
 
         return true;
@@ -100,16 +103,14 @@ class SettingsManager
      */
     public function removeFromCache(?string $name): bool
     {
-        $cache = $this->getCache();
-        if ($cache->hasItem(self::CACHE_KEY)) {
-            $item = $cache->getItem(self::CACHE_KEY);
+        if ($this->cache->hasItem(self::CACHE_KEY)) {
+            $item = $this->cache->getItem(self::CACHE_KEY);
             $data = $item->get() ?? [];
             if (array_key_exists($name, $data)) {
                 unset($data[$name]);
             }
-            $item->set($data);
 
-            return $cache->save($item);
+            return $this->store($item, $data);
         }
 
         return true;
@@ -117,9 +118,8 @@ class SettingsManager
 
     public function clearCache(): void
     {
-        $cache = $this->getCache();
-
-        $cache->clear();
+        // only the key of the settings: the pool can be shared with other caches
+        $this->cache->deleteItem(self::CACHE_KEY);
     }
 
     /**
@@ -133,10 +133,7 @@ class SettingsManager
             $data[$setting->getName()] = $this->convertToCache($setting);
         }
 
-        $item = $this->getCache()->getItem(self::CACHE_KEY);
-        $item->set($data);
-
-        $this->getCache()->save($item);
+        $this->store($this->cache->getItem(self::CACHE_KEY), $data);
 
         return $data;
     }
@@ -318,13 +315,17 @@ class SettingsManager
         return strtr($target, $pairs);
     }
 
-    protected function getCache(): FilesystemAdapter
+    /**
+     * @param array<string, array{type: null|string, value: array<string, mixed>}> $data
+     */
+    protected function store(CacheItemInterface $item, array $data): bool
     {
-        if (null === $this->cache) {
-            $this->cache = new FilesystemAdapter(self::CACHE_KEY, 0, $this->cacheDir);
+        $item->set($data);
+        if (null !== $this->cacheTtl) {
+            $item->expiresAfter($this->cacheTtl);
         }
 
-        return $this->cache;
+        return $this->cache->save($item);
     }
 
     /**

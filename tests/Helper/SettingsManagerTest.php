@@ -16,6 +16,10 @@ use Hgabka\SettingsBundle\Model\IntegerSettingType;
 use Hgabka\SettingsBundle\Model\StringSettingType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
+use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -52,7 +56,7 @@ class SettingsManagerTest extends TestCase
         return $this->settings[] = $setting;
     }
 
-    private function manager(): SettingsManager
+    private function manager(?CacheItemPoolInterface $pool = null, ?int $ttl = null): SettingsManager
     {
         $repository = $this->createStub(EntityRepository::class);
         $repository->method('findAll')->willReturnCallback(fn (): array => $this->settings);
@@ -63,7 +67,7 @@ class SettingsManagerTest extends TestCase
         $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
         $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
 
-        $manager = new SettingsManager($doctrine, $utils, $this->cacheDir);
+        $manager = new SettingsManager($doctrine, $utils, $pool ?? new FilesystemAdapter('systemsettings', 0, $this->cacheDir), $ttl);
         $manager->addType(new StringSettingType(), 'string');
         $manager->addType(new IntegerSettingType(), 'integer');
         $manager->addType(new BoolSettingType(), 'bool');
@@ -152,6 +156,52 @@ class SettingsManagerTest extends TestCase
 
         $this->assertTrue($manager->removeFromCache('new_one'));
         $this->assertArrayNotHasKey('new_one', $manager->getCacheData());
+    }
+
+    public function testAnyCachePoolCanStoreTheSettings(): void
+    {
+        $this->setting('a', 'string', '1');
+        $pool = new ArrayAdapter();
+        $manager = $this->manager($pool);
+
+        $this->assertSame(['a'], array_keys($manager->getCacheData()));
+        $this->assertTrue($pool->hasItem(SettingsManager::CACHE_KEY));
+        $this->assertSame('1', $manager->get('a'));
+    }
+
+    public function testClearingTheCacheLeavesTheOtherItemsOfASharedPool(): void
+    {
+        $pool = new ArrayAdapter();
+        $other = $pool->getItem('other_bundle');
+        $pool->save($other->set('keep me'));
+        $this->setting('a', 'string', '1');
+        $manager = $this->manager($pool);
+        $manager->getCacheData();
+
+        $manager->clearCache();
+
+        $this->assertFalse($pool->hasItem(SettingsManager::CACHE_KEY));
+        $this->assertSame('keep me', $pool->getItem('other_bundle')->get());
+    }
+
+    public function testTheCachedSettingsExpireAfterTheTtl(): void
+    {
+        $this->setting('a', 'string', '1');
+        $pool = new ArrayAdapter();
+        $this->manager($pool, 600)->getCacheData();
+
+        $expiry = $pool->getItem(SettingsManager::CACHE_KEY)->getMetadata()[ItemInterface::METADATA_EXPIRY];
+
+        $this->assertEqualsWithDelta(time() + 600, $expiry, 5);
+    }
+
+    public function testWithoutTtlTheCachedSettingsDoNotExpire(): void
+    {
+        $this->setting('a', 'string', '1');
+        $pool = new ArrayAdapter();
+        $this->manager($pool)->getCacheData();
+
+        $this->assertArrayNotHasKey(ItemInterface::METADATA_EXPIRY, $pool->getItem(SettingsManager::CACHE_KEY)->getMetadata());
     }
 
     public function testClearCacheForcesRegeneration(): void

@@ -9,6 +9,7 @@ use Hgabka\SettingsBundle\EventListener\BaseSettingFormTypeSubscriber;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -31,7 +32,7 @@ class BaseSettingFormTypeSubscriberTest extends TestCase
 
     private function subscriber(): object
     {
-        $manager = new SettingsManager($this->createStub(Registry::class), $this->createStub(HgabkaUtils::class), sys_get_temp_dir());
+        $manager = new SettingsManager($this->createStub(Registry::class), $this->createStub(HgabkaUtils::class), new ArrayAdapter());
 
         return new class($manager) extends BaseSettingFormTypeSubscriber {
             public static function getSubscribedEvents(): array

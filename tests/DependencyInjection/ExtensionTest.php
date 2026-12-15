@@ -18,7 +18,7 @@ class ExtensionTest extends TestCase
     {
         $config = new Processor()->processConfiguration(new Configuration(), []);
 
-        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN'], $config);
+        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN', 'cache' => ['pool' => null, 'ttl' => null]], $config);
     }
 
     public function testRolesBecomeParameters(): void
@@ -28,6 +28,25 @@ class ExtensionTest extends TestCase
 
         $this->assertSame('ROLE_E', $container->getParameter('hg_settings.editor_role'));
         $this->assertSame('ROLE_C', $container->getParameter('hg_settings.creator_role'));
+    }
+
+    public function testTheDefaultCacheIsTheFilesystemPool(): void
+    {
+        $container = new ContainerBuilder();
+        new HgabkaSettingsExtension()->load([[]], $container);
+
+        $this->assertSame('hg_settings.cache.filesystem', (string) $container->getAlias('hg_settings.cache'));
+        $this->assertNull($container->getParameter('hg_settings.cache.ttl'));
+        $this->assertTrue($container->hasDefinition('hg_settings.cache.filesystem'));
+    }
+
+    public function testTheCachePoolAndTheTtlAreConfigurable(): void
+    {
+        $container = new ContainerBuilder();
+        new HgabkaSettingsExtension()->load([['cache' => ['pool' => 'cache.hgabka_settings', 'ttl' => 3600]]], $container);
+
+        $this->assertSame('cache.hgabka_settings', (string) $container->getAlias('hg_settings.cache'));
+        $this->assertSame(3600, $container->getParameter('hg_settings.cache.ttl'));
     }
 
     public function testSettingTypesAreAutoconfigured(): void

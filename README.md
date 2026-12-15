@@ -37,7 +37,30 @@ A hgabka csomagok nem szerepelnek a Packagiten, ezért a projekt `composer.json`
 hgabka_settings:
     editor_role: ROLE_SETTING_ADMIN    # beállítások értékének szerkesztése
     creator_role: ROLE_SUPER_ADMIN     # új beállítás létrehozása / szerkezetének módosítása
+    cache:
+        pool: ~                        # a cache pool service id-ja; null: fájlcache a kernel cache mappájában (mint eddig)
+        ttl: ~                         # másodperc; null: törlésig
 ```
+
+### Cache
+
+A beállítások egyetlen cache elemben vannak (`systemsettings` kulcs), mentéskor, törléskor és az admin „cache ürítése” műveletével frissül. Alapból egy fájlalapú cache a kernel cache mappájában (`cache:clear` ezt is törli). Más tárolóra (pl. Redis) kódmódosítás nélkül, csak egy pool megadásával lehet átállni:
+
+```yaml
+framework:
+    cache:
+        pools:
+            cache.hgabka_settings:
+                adapter: cache.adapter.redis
+                provider: '%env(REDIS_DSN)%'
+
+hgabka_settings:
+    cache:
+        pool: cache.hgabka_settings
+```
+
+- A bundle csak a saját kulcsát törli a pool-ból, így megosztott pool (pl. `cache.app`) is használható.
+- Redisnél a cache a telepítések között is megmarad, és több szerveren közös: egy szerkesztés mindenhol azonnal látszik. Ha a cache szerkezete egy frissítésnél változik, a telepítéskor ürítsd az admin gombjával vagy `cache:pool:clear cache.hgabka_settings`-szel.
 
 ## Használat
 
@@ -150,3 +173,9 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.10.0
 
 - Kódkarbantartás: PHPStan 5-7. szint hibamentes; javítás: a típus-aliasok rendezése (`uasort`).
+
+## 8.11.0
+
+- Konfigurálható cache pool: `hgabka_settings.cache.pool` és `ttl` (Redisre átállás kódmódosítás nélkül, lásd a Cache szakaszt). Alapból marad a fájlcache a kernel cache mappájában.
+- BC: a `SettingsManager` konstruktora a `cacheDir` string helyett egy PSR-6 cache pool-t és egy opcionális TTL-t kap; a `clearCache()` csak a saját `systemsettings` kulcsot törli a pool-ból (megosztott pool is használható).
+- Új függőség: `symfony/cache`.
