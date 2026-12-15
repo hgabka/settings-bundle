@@ -8,6 +8,7 @@
 {% block title %}
     {{ 'hg_settings.list.title'|trans }}
 {% endblock %}
+{% block navbar_title %}{{ block('title') }}{% endblock %}
 {% block actions %}
 
     {% if creator %}
