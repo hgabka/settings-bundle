@@ -72,6 +72,7 @@
         "doctrine/inflector": "^2.0",
         "hgabka/utils-bundle": "^8.10.0",
         "stof/doctrine-extensions-bundle": "^1.7",
+        "symfony/cache": "^7.0|^8.0",
         "symfony/framework-bundle": "^7.0|^8.0"
     },
     "require-dev": {

@@ -40,8 +40,14 @@ services:
 
     hg_settings.settings_manager:
         class: '%hg_settings.settings_manager.class%'
-        arguments: ["@doctrine", '@hgabka_utils.hgabka_utils', "%kernel.cache_dir%"]
+        arguments: ["@doctrine", '@hgabka_utils.hgabka_utils', '@hg_settings.cache', '%hg_settings.cache.ttl%']
         public: true
+
+    # the default pool of the settings (hgabka_settings.cache.pool changes it)
+    hg_settings.cache.filesystem:
+        class: Symfony\Component\Cache\Adapter\FilesystemAdapter
+        arguments: ['systemsettings', 0, '%kernel.cache_dir%']
+        public: false
 
     hg_settings.setting_type_string:
         class:  Hgabka\SettingsBundle\Model\StringSettingType
