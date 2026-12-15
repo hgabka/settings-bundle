@@ -179,3 +179,7 @@ MIT, lásd: [LICENSE](LICENSE).
 - Konfigurálható cache pool: `hgabka_settings.cache.pool` és `ttl` (Redisre átállás kódmódosítás nélkül, lásd a Cache szakaszt). Alapból marad a fájlcache a kernel cache mappájában.
 - BC: a `SettingsManager` konstruktora a `cacheDir` string helyett egy PSR-6 cache pool-t és egy opcionális TTL-t kap; a `clearCache()` csak a saját `systemsettings` kulcsot törli a pool-ból (megosztott pool is használható).
 - Új függőség: `symfony/cache`.
+
+## 8.11.1
+
+- Javítás: a beállítások lista oldalcíme (`navbar_title`) is megjelenik azokban a projektekben, ahol a lista sablon a címet a `navbar_title` blokkból veszi.
