@@ -37,6 +37,7 @@ A hgabka csomagok nem szerepelnek a Packagiten, ezért a projekt `composer.json`
 hgabka_settings:
     editor_role: ROLE_SETTING_ADMIN    # beállítások értékének szerkesztése
     creator_role: ROLE_SUPER_ADMIN     # új beállítás létrehozása / szerkezetének módosítása
+    show_search: false                 # kereső a beállítások listája fölött
     cache:
         pool: ~                        # a cache pool service id-ja; null: fájlcache a kernel cache mappájában (mint eddig)
         ttl: ~                         # másodperc; null: törlésig
@@ -75,6 +76,10 @@ A Sonata adminban (`SettingAdmin`, `creator_role` jogosultsággal) létrehozhat�
 | `category` | opcionális csoportosítás (`SettingCategory`, fordítható névvel, sorrendezhető) |
 | `culture_aware` | nyelvenként külön érték (különben egy közös `general_value`) |
 | `required`, `editable`, `visible` | kötelező / szerkeszthető / látható-e az adminban |
+
+### Keresés a listában
+
+A `show_search: true` beállítással a lista fölött középen kereső jelenik meg (alapból nincs). A leírásokban keres (kis- és nagybetűtől, ékezettől függetlenül, több szónál mindegyiknek szerepelnie kell). Kategóriák esetén az összes kategóriában keres, a találatoknál jelzi a kategóriát; a mező törlése visszaadja az aktív fület. A listasablont felülíró projektben a `list.html.twig` / `list_row.html.twig` blokkjait ehhez igazítani kell.
 
 ### Olvasás PHP-ból
 
@@ -183,3 +188,8 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.11.1
 
 - Javítás: a beállítások lista oldalcíme (`navbar_title`) is megjelenik azokban a projektekben, ahol a lista sablon a címet a `navbar_title` blokkból veszi.
+
+## 8.12.0
+
+- Kereső a beállítások listájában: `hgabka_settings.show_search: true` (alapból nincs, a lista a korábbi). A leírásokban keres, minden kategóriában (lásd a „Keresés a listában” szakaszt).
+- A lista sablonjai módosultak (`list.html.twig`, `list_row.html.twig`): a felülíró projektekben érdemes átnézni. Frissítés után `assets:install` szükséges a CSS miatt.

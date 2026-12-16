@@ -9,6 +9,10 @@ hg_settings:
             permanent: Permanent?
     list:
         title: Einstellungen
+    search:
+        placeholder: 'Einstellung suchen...'
+        all_categories: 'Suche in allen Kategorien.'
+        empty: 'Keine Einstellung entspricht der Suche.'
     header:
         name: Name
         description: Description
