@@ -10,8 +10,8 @@ hg_settings:
     list:
         title: Einstellungen
     search:
+        clear: 'Suche löschen'
         placeholder: 'Einstellung suchen...'
-        all_categories: 'Suche in allen Kategorien.'
         empty: 'Keine Einstellung entspricht der Suche.'
     header:
         name: Name

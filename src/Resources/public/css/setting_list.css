@@ -31,13 +31,47 @@ form[name="settings"] .table-striped > tbody > tr.not-striped {
     text-align: center;
 }
 
-.settings-search input {
+.settings-search-box {
     display: inline-block;
+    position: relative;
+    width: 100%;
     max-width: 400px;
 }
 
-.settings-search .help-block {
-    margin-bottom: 0;
+/* room for the clear button and the magnifier */
+.settings-search-box input {
+    padding-right: 62px;
+}
+
+/* only some browsers have a clear button of their own: ours is used in all of them */
+.settings-search-box input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+.settings-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 34px;
+    transform: translateY(-50%);
+    border: 0;
+    background: none;
+    padding: 0 4px;
+    font-size: 20px;
+    line-height: 1;
+    color: #999;
+}
+
+.settings-search-clear:hover {
+    color: #333;
+}
+
+.settings-search-box .fa-search {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    color: #999;
+    pointer-events: none;
 }
 
 .settings-search-empty {
