@@ -11,6 +11,10 @@ hg_settings:
             permanent: Állandó?
     list:
         title: Beállítások
+    search:
+        placeholder: 'Beállítás keresése...'
+        all_categories: 'Keresés az összes kategóriában.'
+        empty: 'Nincs a keresésnek megfelelő beállítás.'
     header:
         name: Név
         description: Leírás

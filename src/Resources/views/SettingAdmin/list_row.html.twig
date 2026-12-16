@@ -3,9 +3,8 @@
         {{ setting.getName }}
     </td>
 {% endif %}
-<td>
-    {{ setting.getDescription }}
-
+<td class="setting-description">
+    <span class="setting-description-text">{{ setting.getDescription }}</span>
 </td>
 {% if not setting.cultureAware %}
     {% set hasError = form['s-'~ setting.id]['general_value'].vars.errors|length > 0 %}

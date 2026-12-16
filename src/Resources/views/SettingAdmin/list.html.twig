@@ -17,6 +17,15 @@
 {% endblock %}
 {% block list_table %}
     <div class="col-xs-12 col-md-12{% if admin.useCategories %} nav-tabs-custom{% endif %}">
+        {% if admin.searchShown and settings|length %}
+            <div class="settings-search">
+                <input type="search" class="form-control js-settings-search" autocomplete="off"
+                       placeholder="{{ 'hg_settings.search.placeholder'|trans }}" aria-label="{{ 'hg_settings.search.placeholder'|trans }}">
+                {% if admin.useCategories %}
+                    <span class="help-block settings-search-hint hide">{{ 'hg_settings.search.all_categories'|trans }}</span>
+                {% endif %}
+            </div>
+        {% endif %}
         {% if admin.useCategories %}
             {% set categoryId = admin.activeCategoryId %}
             <ul class="nav nav-tabs settings-category-nav-tabs" role="tablist">
@@ -67,7 +76,7 @@
                         <tbody>
                         {% for setting in settings %}
                             {% if is_setting_visible(setting) %}
-                                <tr {% if admin.useCategories %}data-category="{{ setting.category is not empty ? setting.category.id : '' }}"{% endif %}>
+                                <tr {% if admin.useCategories %}data-category="{{ setting.category is not empty ? setting.category.id : '' }}" data-category-name="{{ setting.category is not empty ? setting.category.name(app.request.locale) : '' }}"{% endif %}>
                                     {{ include('@HgabkaSettings/SettingAdmin/list_row.html.twig', { 'setting': setting, 'form' :  form, 'creator' : creator }) }}
                                 </tr>
                             {% endif %}
@@ -76,6 +85,7 @@
                     {% endblock %}
 
                 </table>
+                {% if admin.searchShown %}<p class="settings-search-empty text-muted hide">{{ 'hg_settings.search.empty'|trans }}</p>{% endif %}
             </div>
         </div>
         {% if settings|length %}
@@ -91,80 +101,118 @@
 
 {% block javascripts %}
     {{ parent() }}
-    {% if admin.useCategories %}
     <script>
         $(function () {
-            if ($('.settings-category-nav-tabs').length) {
-                $('.settings-category-nav-tabs li a').click(function (e) {
-                    e.preventDefault();
-                    var $this = $(this);
-                    var $li = $this.closest('li');
-                    var catId = $this.data('id');
+            var $form = $('form[name="settings"]');
+            var $search = $('.js-settings-search');
+            var $tabs = $('.settings-category-nav-tabs li');
+            var $rows = $form.find('table tbody tr');
+            var useCategories = $tabs.length > 0;
+            var currentCatId = useCategories ? $tabs.filter('.active').find('a').data('id') : 'all';
 
-                    $('.settings-category-nav-tabs li').removeClass('active');
-                    $li.addClass('active');
+            // case and accent insensitive: "email" finds "Email", "felado" finds "feladó"
+            function normalize(text) {
+                return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+            }
 
-                    $.get('{{ admin.generateUrl('saveCategory') }}', {category: catId});
+            function searchWords() {
+                var query = normalize($search.val() || '');
 
-                    setActiveCategoryPage(catId);
-                });
+                return query ? query.split(' ') : [];
+            }
 
-                function setActiveCategoryPage(catId) {
-                    var $trs = $('form[name="settings"] table tbody tr');
+            // Without a search term the rows of the active tab are shown, with one the matching rows of every category.
+            function render() {
+                var words = searchWords();
+                var searching = words.length > 0;
+                var shown = 0;
 
-                    $trs.hide();
-                    
-                    var realIndex = 0;
+                $rows.each(function () {
+                    var $row = $(this);
+                    var $description = $row.find('td.setting-description');
+                    var visible;
 
-                    $trs.each(function (index, element) {
-                        var $element = $(element);
-
-                        if ('all' === catId || $element.data('category') === catId) {
-                            $element.show();
-                            if (0 === realIndex % 2) {
-                                $element.removeClass('not-striped');
-                                $element.addClass('striped');
-                            } else {
-                                $element.addClass('not-striped');
-                                $element.removeClass('striped');
-                            }
-                            ++realIndex;
-                        }
-                    });
-                }
-
-                function setErrorsOnTabs() {
-                    var $tds = $('form[name="settings"] table tbody tr td.has-error');
-
-                    if ($tds.length) {
-                        $('.settings-category-nav-tabs li a[data-id="all"] i.has-errors').removeClass('hide');
+                    if (searching) {
+                        var text = normalize($description.find('.setting-description-text').text());
+                        visible = words.every(function (word) {
+                            return text.indexOf(word) !== -1;
+                        });
+                    } else {
+                        visible = 'all' === currentCatId || $row.data('category') === currentCatId;
                     }
 
-                    $tds.each(function (index, element) {
-                        var $tr = $(element).closest('tr');
+                    $description.find('.setting-category-label').remove();
+                    if (searching && visible && $row.data('category-name')) {
+                        $('<span class="label label-default setting-category-label"></span>')
+                            .text($row.data('category-name'))
+                            .appendTo($description);
+                    }
 
-                        var catId = $tr.data('category');
+                    $row.toggle(visible);
+                    if (visible) {
+                        $row.toggleClass('striped', 0 === shown % 2).toggleClass('not-striped', 0 !== shown % 2);
+                        ++shown;
+                    }
+                });
 
-                        $('.settings-category-nav-tabs li a[data-id="' + catId + '"] i.has-errors').removeClass('hide');
-                    });
+                $('.settings-search-empty').toggleClass('hide', !searching || shown > 0);
+                $('.settings-search-hint').toggleClass('hide', !searching);
 
+                // no tab is active while the results come from all of them
+                $tabs.removeClass('active');
+                if (useCategories && !searching) {
+                    $tabs.find('a[data-id="' + currentCatId + '"]').closest('li').addClass('active');
+                }
+            }
+
+            function selectCategory(catId) {
+                currentCatId = catId;
+                $search.val('');
+                render();
+            }
+
+            function setErrorsOnTabs() {
+                var $tds = $rows.find('td.has-error');
+
+                if ($tds.length) {
+                    $tabs.find('a[data-id="all"] i.has-errors').removeClass('hide');
                 }
 
-                var currentCatId = $('.settings-category-nav-tabs li.active a').data('id');
+                $tds.each(function () {
+                    var catId = $(this).closest('tr').data('category');
 
-                setActiveCategoryPage(currentCatId);
+                    $tabs.find('a[data-id="' + catId + '"] i.has-errors').removeClass('hide');
+                });
+            }
+
+            $search.on('input search', render);
+
+            {% if admin.useCategories %}
+            $tabs.find('a').click(function (e) {
+                e.preventDefault();
+                var catId = $(this).data('id');
+
+                $.get('{{ admin.generateUrl('saveCategory') }}', {category: catId});
+                selectCategory(catId);
+            });
+            {% endif %}
+
+            // the browser cannot point at an invalid field in a hidden row: show every row before the submit
+            $form.find('.btn.btn-success').click(function () {
+                if ($form[0].checkValidity()) {
+                    return;
+                }
+
+                {% if admin.useCategories %}
+                $.get('{{ admin.generateUrl('saveCategory') }}', {category: 'all'});
+                {% endif %}
+                selectCategory('all');
+            });
+
+            render();
+            if (useCategories) {
                 setErrorsOnTabs();
-
-                $('.btn.btn-success').click(function () {
-                    if (!$('form[name="settings"]')[0].checkValidity()) {
-                        $.get('{{ admin.generateUrl('saveCategory') }}', {category: 'all'});
-                        $('.settings-category-nav-tabs li').removeClass('active');
-                        $('.settings-category-nav-tabs li a[data-id="all"]').closest('li').addClass('active');
-                        setActiveCategoryPage('all');
-                    }
-                });
             }
         });
     </script>
-    {% endif %}
 {% endblock %}
