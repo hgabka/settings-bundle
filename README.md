@@ -92,3 +92,7 @@ hgabka_settings:
 
 - A leírásokban keres (kis- és nagybetűtől, ékezettől függetlenül, több szónál mindegyiknek szerepelnie kell), kategóriák esetén minden kategóriában.
 - A lista sablonjai módosultak (`list.html.twig`, `list_row.html.twig`): a felülíró projektekben érdemes átnézni. Frissítés után `assets:install` szükséges a CSS miatt.
+
+## 6.0.40
+
+- A kereső mezőjében nagyító és törlőgomb („×”); a segédszöveg megszűnt. A CSS hivatkozása verziót kapott.
