@@ -18,7 +18,7 @@ class ExtensionTest extends TestCase
     {
         $config = new Processor()->processConfiguration(new Configuration(), []);
 
-        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN', 'cache' => ['pool' => null, 'ttl' => null]], $config);
+        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN', 'show_search' => false, 'cache' => ['pool' => null, 'ttl' => null]], $config);
     }
 
     public function testRolesBecomeParameters(): void
@@ -28,6 +28,17 @@ class ExtensionTest extends TestCase
 
         $this->assertSame('ROLE_E', $container->getParameter('hg_settings.editor_role'));
         $this->assertSame('ROLE_C', $container->getParameter('hg_settings.creator_role'));
+    }
+
+    public function testTheSearchIsOffUnlessConfigured(): void
+    {
+        $container = new ContainerBuilder();
+        new HgabkaSettingsExtension()->load([[]], $container);
+        $this->assertFalse($container->getParameter('hg_settings.show_search'));
+
+        $container = new ContainerBuilder();
+        new HgabkaSettingsExtension()->load([['show_search' => true]], $container);
+        $this->assertTrue($container->getParameter('hg_settings.show_search'));
     }
 
     public function testTheDefaultCacheIsTheFilesystemPool(): void
