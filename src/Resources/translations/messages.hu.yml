@@ -12,8 +12,8 @@ hg_settings:
     list:
         title: Beállítások
     search:
+        clear: 'Keresés törlése'
         placeholder: 'Beállítás keresése...'
-        all_categories: 'Keresés az összes kategóriában.'
         empty: 'Nincs a keresésnek megfelelő beállítás.'
     header:
         name: Név

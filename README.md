@@ -193,3 +193,7 @@ MIT, lásd: [LICENSE](LICENSE).
 
 - Kereső a beállítások listájában: `hgabka_settings.show_search: true` (alapból nincs, a lista a korábbi). A leírásokban keres, minden kategóriában (lásd a „Keresés a listában” szakaszt).
 - A lista sablonjai módosultak (`list.html.twig`, `list_row.html.twig`): a felülíró projektekben érdemes átnézni. Frissítés után `assets:install` szükséges a CSS miatt.
+
+## 8.12.1
+
+- A kereső mezőjében nagyító és törlőgomb („×”); a „Keresés az összes kategóriában” segédszöveg megszűnt. A CSS hivatkozása verziót kapott, a böngészőben nem ragad be a régi.
