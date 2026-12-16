@@ -34,6 +34,9 @@ class SettingAdmin extends AbstractAdmin
     /** @var string * */
     protected $creatorRole;
 
+    /** @var bool */
+    private $showSearch = false;
+
     /** @var SettingsManager */
     private $manager;
 
@@ -84,6 +87,18 @@ class SettingAdmin extends AbstractAdmin
         $this->creatorRole = $creatorRole;
 
         return $this;
+    }
+
+    public function setShowSearch(bool $showSearch): self
+    {
+        $this->showSearch = $showSearch;
+
+        return $this;
+    }
+
+    public function isSearchShown(): bool
+    {
+        return $this->showSearch;
     }
 
     public function postUpdate(object $object): void

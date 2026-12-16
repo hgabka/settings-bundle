@@ -25,3 +25,26 @@ form[name="settings"] .table-striped > tbody > tr.striped {
 form[name="settings"] .table-striped > tbody > tr.not-striped {
 	background-color: transparent;
 }
+
+.settings-search {
+    padding: 10px;
+    text-align: center;
+}
+
+.settings-search input {
+    display: inline-block;
+    max-width: 400px;
+}
+
+.settings-search .help-block {
+    margin-bottom: 0;
+}
+
+.settings-search-empty {
+    padding: 10px;
+    margin: 0;
+}
+
+.setting-category-label {
+    margin-left: 8px;
+}
