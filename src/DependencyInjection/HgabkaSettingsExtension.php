@@ -35,6 +35,7 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
 
         $container->setParameter('hg_settings.editor_role', $config['editor_role']);
         $container->setParameter('hg_settings.creator_role', $config['creator_role']);
+        $container->setParameter('hg_settings.show_search', $config['show_search']);
 
         $container
             ->registerForAutoconfiguration(SettingTypeInterface::class)

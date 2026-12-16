@@ -80,3 +80,15 @@ Saját típus: valósítsd meg a `Model\SettingTypeInterface`-t (`getId`, `getNa
 ## Átirányítások (Redirect)
 
 A `Redirect` entitás (`domain`, `origin`, `target`, `permanent`) az adminból (`RedirectAdmin`) szerkeszthető. A `Router\RedirectRouter` (`router` tag, prioritás: 255, tehát elsőként fut) a beérkező útvonalat a rögzített átirányításokhoz illeszti (jelenleg csak a `domain` nélküli rekordokat veszi figyelembe); a `/*`-ra végződő `origin` wildcardként működik (a `target` mögé másolja a maradék útvonalat). Az átirányítás a Symfony `RedirectController::urlRedirectAction`-jével történik (`permanent` → 301, különben 302).
+
+## 7.1.4
+
+- Kereső a beállítások listájában, alapból kikapcsolva (ilyenkor a lista a korábbi). Bekapcsolás:
+
+```yaml
+hgabka_settings:
+    show_search: true
+```
+
+- A leírásokban keres (kis- és nagybetűtől, ékezettől függetlenül, több szónál mindegyiknek szerepelnie kell), kategóriák esetén minden kategóriában.
+- A lista sablonjai módosultak (`list.html.twig`, `list_row.html.twig`): a felülíró projektekben érdemes átnézni. Frissítés után `assets:install` szükséges a CSS miatt.

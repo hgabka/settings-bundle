@@ -25,6 +25,7 @@ services:
           - [setSecurity, [ '@security.helper' ]]
           - [setCreatorRole, ['%hg_settings.creator_role%']]
           - [setEditorRole, ['%hg_settings.editor_role%']]
+          - [setShowSearch, ['%hg_settings.show_search%']]
 
     hg_settings.admin.redirect:
         class: Hgabka\SettingsBundle\Admin\RedirectAdmin
