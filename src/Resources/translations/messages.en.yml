@@ -12,8 +12,8 @@ hg_settings:
     list:
         title: Settings
     search:
+        clear: 'Clear the search'
         placeholder: 'Search for a setting...'
-        all_categories: 'Searching in all categories.'
         empty: 'No setting matches the search.'
     header:
         name: Name
