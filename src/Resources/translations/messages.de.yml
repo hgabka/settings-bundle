@@ -1,6 +1,9 @@
 breadcrumb:
     link_setting_list: Einstellungen
     link_setting_create: Add new setting
+    link_redirect_list: Weiterleitungen
+    link_redirect_create: Neue Weiterleitung
+    link_not_found_list: Fehlende Seiten (404)
 hg_settings:
     not_found:
         redirect: 'Weiterleiten'
