@@ -4,6 +4,7 @@ breadcrumb:
 hg_settings:
     redirect:
         label:
+            automatic: Automatisch
             origin: Origin
             target: Target
             permanent: Permanent?

@@ -30,6 +30,10 @@ class Redirect
     #[ORM\Column(name: 'permanent', type: 'boolean', nullable: true)]
     protected bool $permanent = true;
 
+    /** Created by the system (e.g. when the URL of a page changes): it may be changed or removed by it */
+    #[ORM\Column(name: 'automatic', type: 'boolean', options: ['default' => false])]
+    protected bool $automatic = false;
+
     public function __toString()
     {
         return 'Átirányítás';
@@ -84,6 +88,18 @@ class Redirect
     public function setPermanent(bool $permanent): self
     {
         $this->permanent = $permanent;
+
+        return $this;
+    }
+
+    public function isAutomatic(): bool
+    {
+        return $this->automatic;
+    }
+
+    public function setAutomatic(bool $automatic): self
+    {
+        $this->automatic = $automatic;
 
         return $this;
     }

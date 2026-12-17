@@ -197,3 +197,7 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.12.1
 
 - A kereső mezőjében nagyító és törlőgomb („×”); a „Keresés az összes kategóriában” segédszöveg megszűnt. A CSS hivatkozása verziót kapott, a böngészőben nem ragad be a régi.
+
+## 8.13.0
+
+- A `Redirect` új `automatic` mezője: a rendszer által létrehozott átirányítások jelölése (lásd `hgabka/node-bundle` 8.12.0). Az adminban szerkesztett bejegyzés kézivé válik. **Migráció szükséges** (`hg_settings_redirect.automatic`).

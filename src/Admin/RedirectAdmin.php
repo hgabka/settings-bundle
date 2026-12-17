@@ -29,6 +29,10 @@ class RedirectAdmin extends AbstractAdmin
                 'label' => 'hg_settings.redirect.label.permanent',
                 'sortable' => false,
             ])
+            ->add('automatic', null, [
+                'label' => 'hg_settings.redirect.label.automatic',
+                'sortable' => false,
+            ])
             ->add(ListMapper::NAME_ACTIONS, null, [
                 'actions' => [
                     'edit' => [],
@@ -51,6 +55,14 @@ class RedirectAdmin extends AbstractAdmin
                 'label' => 'hg_settings.redirect.label.permanent',
             ])
         ;
+    }
+
+    /**
+     * A redirect an editor saved is theirs: the system does not touch it any more.
+     */
+    protected function preUpdate(object $object): void
+    {
+        $object->setAutomatic(false);
     }
 
     protected function configureBatchActions(array $actions): array
