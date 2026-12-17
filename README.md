@@ -211,3 +211,7 @@ MIT, lásd: [LICENSE](LICENSE).
 
 - Új: 404-napló. Bekapcsolás: `hgabka_settings.not_found_log.enabled: true`. A nem található címek az „Átirányítások” csoport „Hiányzó oldalak (404)” listájában jelennek meg, onnan egy gombbal átirányíthatók. Nem tárol IP-címet, legfeljebb `max_entries` (1000) bejegyzést tart meg. **Migráció szükséges** (`hg_settings_not_found`), és a jogosultságok: `ROLE_HG_SETTINGS_ADMIN_NOT_FOUND_LIST`, `..._DELETE`.
   A botzaj ellen: `ignored_user_agents` (alapból a szkennerek és szkriptek, a keresőrobotok nem; a böngészőazonosító nélküli kérés is kimarad), `only_with_referer: true` (csak amire valahonnan hivatkoztak), `ignore` (további útvonal minták) és `max_entries`.
+
+## 8.14.1
+
+- Hiányzó admin breadcrumb fordítások (`link_not_found_list`, németül az átirányításoké is).

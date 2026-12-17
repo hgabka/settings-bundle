@@ -3,6 +3,7 @@ breadcrumb:
     link_setting_create: Add new setting
     link_redirect_list: Redirects
     link_redirect_create: New redirect
+    link_not_found_list: Missing pages (404)
 hg_settings:
     not_found:
         redirect: 'Redirect'
