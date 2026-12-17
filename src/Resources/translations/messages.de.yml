@@ -2,8 +2,19 @@ breadcrumb:
     link_setting_list: Einstellungen
     link_setting_create: Add new setting
 hg_settings:
-    redirect:
+    not_found:
+        redirect: 'Weiterleiten'
         label:
+            path: 'Adresse'
+            domain: 'Domain'
+            hits: 'Aufrufe'
+            last_seen: 'Zuletzt'
+            referer: 'Herkunft'
+    redirect:
+        help:
+            domain: 'Leer: alle Domains, z. B. www.beispiel.de'
+        label:
+            domain: Domain
             automatic: Automatisch
             origin: Origin
             target: Target
@@ -52,6 +63,7 @@ hg_settings:
         model_name: Einstellung
         label: Einstellungen
         redirect: Redirects
+        not_found: 'Fehlende Seiten (404)'
     message:
         settings_saved: Settings saved successfully
         settings_save_failed: Save failed

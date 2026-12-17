@@ -1,0 +1,17 @@
+# loaded only with hgabka_settings.not_found_log.enabled
+services:
+    Hgabka\SettingsBundle\EventListener\NotFoundListener:
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '%hg_settings.not_found_log.ignore%'
+            - '%hg_settings.not_found_log.max_entries%'
+            - '@?logger'
+            - '%hg_settings.not_found_log.only_with_referer%'
+            - '%hg_settings.not_found_log.ignored_user_agents%'
+        tags:
+            - { name: kernel.event_listener, event: kernel.terminate }
+
+    hg_settings.admin.not_found:
+        class: Hgabka\SettingsBundle\Admin\NotFoundAdmin
+        tags:
+            - { name: sonata.admin, model_class: Hgabka\SettingsBundle\Entity\NotFound, controller: ~, manager_type: orm, group: hg_settings.redirect_group, icon: '<i class="fa fa-unlink"></i>', label: hg_settings.admin.not_found, label_translator_strategy: 'sonata.admin.label.strategy.underscore', translation_domain: 'messages' }

@@ -1,0 +1,6 @@
+{% set redirect_admin = admin.configurationPool.getAdminByAdminCode('hg_settings.admin.redirect') %}
+{% if redirect_admin.hasAccess('create') %}
+    <a class="btn btn-sm btn-default" href="{{ redirect_admin.generateUrl('create', { origin: object.path }) }}">
+        <i class="fa fa-share" aria-hidden="true"></i> {{ 'hg_settings.not_found.redirect'|trans({}, 'messages') }}
+    </a>
+{% endif %}

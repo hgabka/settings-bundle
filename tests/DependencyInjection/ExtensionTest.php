@@ -18,7 +18,7 @@ class ExtensionTest extends TestCase
     {
         $config = new Processor()->processConfiguration(new Configuration(), []);
 
-        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN', 'show_search' => false, 'cache' => ['pool' => null, 'ttl' => null]], $config);
+        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN', 'show_search' => false, 'not_found_log' => ['enabled' => false, 'max_entries' => 1000, 'only_with_referer' => false, 'ignored_user_agents' => $config['not_found_log']['ignored_user_agents'], 'ignore' => []], 'cache' => ['pool' => null, 'ttl' => null]], $config);
     }
 
     public function testRolesBecomeParameters(): void
@@ -39,6 +39,17 @@ class ExtensionTest extends TestCase
         $container = new ContainerBuilder();
         new HgabkaSettingsExtension()->load([['show_search' => true]], $container);
         $this->assertTrue($container->getParameter('hg_settings.show_search'));
+    }
+
+    public function testTheMissingPageLogIsOptIn(): void
+    {
+        $container = new ContainerBuilder();
+        new HgabkaSettingsExtension()->load([[]], $container);
+        $this->assertFalse($container->hasDefinition('hg_settings.admin.not_found'));
+
+        $container = new ContainerBuilder();
+        new HgabkaSettingsExtension()->load([['not_found_log' => true]], $container);
+        $this->assertTrue($container->hasDefinition('hg_settings.admin.not_found'));
     }
 
     public function testTheDefaultCacheIsTheFilesystemPool(): void

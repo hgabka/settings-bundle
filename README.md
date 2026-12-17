@@ -201,3 +201,13 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.13.0
 
 - A `Redirect` új `automatic` mezője: a rendszer által létrehozott átirányítások jelölése (lásd `hgabka/node-bundle` 8.12.0). Az adminban szerkesztett bejegyzés kézivé válik. **Migráció szükséges** (`hg_settings_redirect.automatic`).
+
+## 8.14.0
+
+- Az átirányítás router csak a kért címet kérdezi le (eddig minden kérésnél az összes átirányítást betöltötte). **Migráció szükséges** (index az `origin` oszlopon).
+- A domainhez kötött átirányítás most működik (eddig soha nem lépett életbe), és megelőzi az általánost; a domain mező bekerült az admin űrlapra.
+- A `/régi/*` joker csak a cím elejére illeszkedik (eddig a cím bármely részére), mélyebb mappa előnyt élvez.
+- Az `origin`-ben a `{paraméter}` route minta már nem működik.
+
+- Új: 404-napló. Bekapcsolás: `hgabka_settings.not_found_log.enabled: true`. A nem található címek az „Átirányítások” csoport „Hiányzó oldalak (404)” listájában jelennek meg, onnan egy gombbal átirányíthatók. Nem tárol IP-címet, legfeljebb `max_entries` (1000) bejegyzést tart meg. **Migráció szükséges** (`hg_settings_not_found`), és a jogosultságok: `ROLE_HG_SETTINGS_ADMIN_NOT_FOUND_LIST`, `..._DELETE`.
+  A botzaj ellen: `ignored_user_agents` (alapból a szkennerek és szkriptek, a keresőrobotok nem; a böngészőazonosító nélküli kérés is kimarad), `only_with_referer: true` (csak amire valahonnan hivatkoztak), `ignore` (további útvonal minták) és `max_entries`.
