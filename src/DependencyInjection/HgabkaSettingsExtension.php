@@ -38,6 +38,14 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
         $container->setParameter('hg_settings.cache.ttl', $config['cache']['ttl']);
         $container->setAlias('hg_settings.cache', $config['cache']['pool'] ?? 'hg_settings.cache.filesystem');
 
+        if ($config['not_found_log']['enabled']) {
+            $container->setParameter('hg_settings.not_found_log.max_entries', $config['not_found_log']['max_entries']);
+            $container->setParameter('hg_settings.not_found_log.ignore', $config['not_found_log']['ignore']);
+            $container->setParameter('hg_settings.not_found_log.only_with_referer', $config['not_found_log']['only_with_referer']);
+            $container->setParameter('hg_settings.not_found_log.ignored_user_agents', $config['not_found_log']['ignored_user_agents']);
+            $loader->load('not_found.yaml');
+        }
+
         $container
             ->registerForAutoconfiguration(SettingTypeInterface::class)
             ->addTag('hg_setting.setting_type')

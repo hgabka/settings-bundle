@@ -2,27 +2,31 @@
 
 namespace Hgabka\SettingsBundle\Router;
 
-use Doctrine\ORM\EntityRepository;
 use Hgabka\SettingsBundle\Entity\Redirect;
+use Hgabka\SettingsBundle\Repository\RedirectRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\RedirectController as FrameworkRedirectController;
 use Symfony\Component\Routing\Controller\RedirectController as RoutingRedirectController;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
-use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
 
+use function strlen;
+
+/**
+ * The redirects of the admin. It comes before every other router, so it runs on every request: it asks the
+ * database only for the requested path.
+ *
+ * A redirect of the domain of the request wins over one without a domain, an exact origin over a folder ("/old/*"),
+ * a deeper folder over a higher one.
+ */
 class RedirectRouter implements RouterInterface
 {
-    private ?RequestContext $context = null;
+    private RequestContext $context;
 
-    private ?RouteCollection $routeCollection = null;
-
-    /**
-     * @param EntityRepository<Redirect> $redirectRepository
-     */
-    public function __construct(private readonly EntityRepository $redirectRepository)
+    public function __construct(private readonly RedirectRepository $redirectRepository)
     {
         $this->context = new RequestContext();
     }
@@ -36,45 +40,52 @@ class RedirectRouter implements RouterInterface
     }
 
     /**
+     * @throws ResourceNotFoundException
+     *
      * @return array<string, mixed>
      */
     public function match(string $pathinfo): array
     {
-        $urlMatcher = new UrlMatcher($this->getRouteCollection(), $this->getContext());
+        $path = rawurldecode($pathinfo);
 
-        return $urlMatcher->match($pathinfo);
+        $redirect = $this->findExact($path);
+        if (null !== $redirect) {
+            return $this->result($redirect, (string) $redirect->getTarget());
+        }
+
+        [$redirect, $rest] = $this->findFolder($path);
+        if (null !== $redirect) {
+            return $this->result($redirect, rtrim((string) $redirect->getTarget(), '/') . '/' . $rest);
+        }
+
+        throw new ResourceNotFoundException(sprintf('No redirect for "%s"', $path));
     }
 
     /**
-     * Gets the RouteCollection instance associated with this Router.
-     *
-     * @return RouteCollection A RouteCollection instance
+     * Every redirect, for the debugging tools only: the matching does not use it.
      */
     public function getRouteCollection(): RouteCollection
     {
-        if (null === $this->routeCollection) {
-            $this->routeCollection = new RouteCollection();
-            $this->initRoutes();
+        $collection = new RouteCollection();
+        foreach ($this->redirectRepository->findAll() as $redirect) {
+            $route = new Route(
+                (string) $redirect->getOrigin(),
+                ['_controller' => self::redirectController(), 'path' => $redirect->getTarget(), 'permanent' => $redirect->isPermanent()],
+                [],
+                ['utf8' => true],
+                (string) $redirect->getDomain(),
+            );
+            $collection->add('_redirect_route_' . $redirect->getId(), $route);
         }
 
-        return $this->routeCollection;
+        return $collection;
     }
 
-    /**
-     * Gets the request context.
-     *
-     * @api
-     */
     public function getContext(): RequestContext
     {
         return $this->context;
     }
 
-    /**
-     * Sets the request context.
-     *
-     * @api
-     */
     public function setContext(RequestContext $context): void
     {
         $this->context = $context;
@@ -89,87 +100,69 @@ class RedirectRouter implements RouterInterface
         return (class_exists(RoutingRedirectController::class) ? RoutingRedirectController::class : FrameworkRedirectController::class) . '::urlRedirectAction';
     }
 
-    private function initRoutes(): void
+    private function findExact(string $path): ?Redirect
     {
-        $redirects = $this->redirectRepository->findAll();
-
-        /** @var Redirect $redirect */
-        foreach ($redirects as $redirect) {
-            // Check for wildcard routing and adjust as required
-            if ($this->isWildcardRedirect($redirect)) {
-                $route = $this->createWildcardRoute($redirect);
-            } else {
-                $route = $this->createRoute($redirect);
+        $general = null;
+        foreach ($this->redirectRepository->findByPath($path) as $redirect) {
+            // the database may compare without regard to case, the address does not
+            if ($this->withSlash((string) $redirect->getOrigin()) !== $path || $redirect->getTarget() === $path) {
+                continue;
             }
-
-            // Only add the route when the domain matches or the domain is empty
+            if ($this->isOfThisDomain($redirect)) {
+                return $redirect;
+            }
             if (!$redirect->getDomain()) {
-                $this->routeCollection->add(
-                    '_redirect_route_' . $redirect->getId(),
-                    $route,
-                );
-            }
-        }
-    }
-
-    private function isWildcardRedirect(Redirect $redirect): bool
-    {
-        $origin = $redirect->getOrigin();
-        $matchSegment = substr($origin, 0, -1);
-        if (str_ends_with($origin, '/*')) {
-            return $this->isPathInfoWildcardMatch($matchSegment);
-        }
-
-        return false;
-    }
-
-    private function isPathInfoWildcardMatch(string $matchSegment): bool
-    {
-        $path = $this->context->getPathInfo();
-
-        return str_contains($path, $matchSegment);
-    }
-
-    private function createRoute(Redirect $redirect): Route
-    {
-        $needsUtf8 = false;
-        foreach ([$redirect->getOrigin(), $redirect->getTarget()] as $item) {
-            if (preg_match('/[\x80-\xFF]/', $item)) {
-                $needsUtf8 = true;
-
-                break;
+                $general ??= $redirect;
             }
         }
 
-        return new Route(
-            $redirect->getOrigin(),
-            [
-                '_controller' => self::redirectController(),
-                'path' => $redirect->getTarget(),
-                'permanent' => $redirect->isPermanent(),
-            ],
-            [],
-            ['utf8' => $needsUtf8],
-        );
+        return $general;
     }
 
-    private function createWildcardRoute(Redirect $redirect): Route
+    /**
+     * @return array{?Redirect, string} the redirect and the part of the path under its folder
+     */
+    private function findFolder(string $path): array
     {
-        $origin = $redirect->getOrigin();
-        $target = $redirect->getTarget();
-        $url = $this->context->getPathInfo();
-        $needsUtf8 = preg_match('/[\x80-\xFF]/', $redirect->getTarget());
+        $best = null;
+        $bestRank = [];
+        $rest = '';
+        foreach ($this->redirectRepository->findWildcards() as $redirect) {
+            $folder = $this->withSlash(substr((string) $redirect->getOrigin(), 0, -1));
+            $ofThisDomain = $this->isOfThisDomain($redirect);
+            if (!str_starts_with($path, $folder) || (!$ofThisDomain && $redirect->getDomain())) {
+                continue;
+            }
 
-        $origin = rtrim($origin, '/*');
-        $target = rtrim($target, '/');
-        $targetPath = str_replace($origin, $target, $url);
+            $rank = [(int) $ofThisDomain, strlen($folder)];
+            if (null === $best || $rank > $bestRank) {
+                [$best, $bestRank, $rest] = [$redirect, $rank, substr($path, strlen($folder))];
+            }
+        }
 
-        $this->context->setPathInfo($targetPath);
+        return [$best, $rest];
+    }
 
-        return new Route($url, [
+    private function isOfThisDomain(Redirect $redirect): bool
+    {
+        return $redirect->getDomain() && 0 === strcasecmp($redirect->getDomain(), $this->context->getHost());
+    }
+
+    private function withSlash(string $path): string
+    {
+        return '/' . ltrim($path, '/');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function result(Redirect $redirect, string $target): array
+    {
+        return [
             '_controller' => self::redirectController(),
-            'path' => $targetPath,
+            'path' => $target,
             'permanent' => $redirect->isPermanent(),
-        ], [], ['utf8' => $needsUtf8]);
+            '_route' => '_redirect_route_' . $redirect->getId(),
+        ];
     }
 }

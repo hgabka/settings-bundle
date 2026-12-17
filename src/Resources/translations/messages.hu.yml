@@ -4,8 +4,19 @@ breadcrumb:
     link_redirect_list: Átirányítások
     link_redirect_create: Átirányítás felvitele
 hg_settings:
-    redirect:
+    not_found:
+        redirect: 'Átirányítás'
         label:
+            path: 'Cím'
+            domain: 'Domain'
+            hits: 'Találatok'
+            last_seen: 'Utoljára'
+            referer: 'Honnan'
+    redirect:
+        help:
+            domain: 'Üresen minden domainen érvényes, pl. www.pelda.hu'
+        label:
+            domain: Domain
             automatic: Automatikus
             origin: Forrás
             target: Cél
@@ -56,6 +67,7 @@ hg_settings:
         model_name: Beállítás
         label: Beállítások
         redirect: Átirányítások
+        not_found: 'Hiányzó oldalak (404)'
     message:
         settings_saved: A beállítások mentése sikeresen megtörtént.
         settings_save_failed: A beállításokat nem sikerült menteni, mert az űrlap hibákat tartalmaz.

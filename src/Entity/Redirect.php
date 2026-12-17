@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: RedirectRepository::class)]
 #[ORM\Table(name: 'hg_settings_redirect')]
+#[ORM\Index(name: 'idx_hg_settings_redirect_origin', columns: ['origin'])]
 class Redirect
 {
     #[ORM\Id]

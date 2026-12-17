@@ -2,11 +2,13 @@
 
 namespace Hgabka\SettingsBundle\Admin;
 
+use Hgabka\SettingsBundle\Entity\NotFound;
 use Hgabka\SettingsBundle\Entity\Redirect;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\DoctrineORMAdminBundle\Model\ModelManager;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
@@ -17,6 +19,10 @@ class RedirectAdmin extends AbstractAdmin
     public function configureListFields(ListMapper $list): void
     {
         $list
+            ->add('domain', null, [
+                'label' => 'hg_settings.redirect.label.domain',
+                'sortable' => false,
+            ])
             ->add('origin', null, [
                 'label' => 'hg_settings.redirect.label.origin',
                 'sortable' => false,
@@ -58,6 +64,32 @@ class RedirectAdmin extends AbstractAdmin
     }
 
     /**
+     * "Redirect" of the missing addresses opens the form with the origin filled in.
+     */
+    protected function alterNewInstance(object $object): void
+    {
+        $origin = $this->hasRequest() ? $this->getRequest()->query->get('origin') : null;
+        if (null !== $origin && str_starts_with($origin, '/')) {
+            $object->setOrigin($origin);
+        }
+    }
+
+    /**
+     * The address is not missing any more.
+     */
+    protected function postPersist(object $object): void
+    {
+        $modelManager = $this->getModelManager();
+        if (!$modelManager instanceof ModelManager) {
+            return;
+        }
+
+        $modelManager->getEntityManager(NotFound::class)
+            ->createQuery('DELETE FROM ' . NotFound::class . ' n WHERE n.path = :path')
+            ->execute(['path' => '/' . ltrim((string) $object->getOrigin(), '/')]);
+    }
+
+    /**
      * A redirect an editor saved is theirs: the system does not touch it any more.
      */
     protected function preUpdate(object $object): void
@@ -73,6 +105,11 @@ class RedirectAdmin extends AbstractAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
+            ->add('domain', null, [
+                'label' => 'hg_settings.redirect.label.domain',
+                'help' => 'hg_settings.redirect.help.domain',
+                'required' => false,
+            ])
             ->add('origin', null, [
                 'label' => 'hg_settings.redirect.label.origin',
                 'required' => true,

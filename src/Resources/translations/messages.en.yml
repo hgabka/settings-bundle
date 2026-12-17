@@ -4,8 +4,19 @@ breadcrumb:
     link_redirect_list: Redirects
     link_redirect_create: New redirect
 hg_settings:
-    redirect:
+    not_found:
+        redirect: 'Redirect'
         label:
+            path: 'Address'
+            domain: 'Domain'
+            hits: 'Hits'
+            last_seen: 'Last seen'
+            referer: 'Referrer'
+    redirect:
+        help:
+            domain: 'Empty: every domain, e.g. www.example.com'
+        label:
+            domain: Domain
             automatic: Automatic
             origin: Origin
             target: Target
@@ -54,6 +65,7 @@ hg_settings:
         model_name: Setting
         label: Settings
         redirect: Redirects
+        not_found: 'Missing pages (404)'
     message:
         settings_saved: Settings saved successfully
         settings_save_failed: Save failed
