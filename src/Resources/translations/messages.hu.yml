@@ -6,6 +6,7 @@ breadcrumb:
 hg_settings:
     redirect:
         label:
+            automatic: Automatikus
             origin: Forrás
             target: Cél
             permanent: Állandó?
