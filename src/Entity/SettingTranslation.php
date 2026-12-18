@@ -31,7 +31,7 @@ class SettingTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\SettingsBundle\Entity\Setting")
      */
     #[Hgabka\Translatable(targetEntity: Setting::class)]
-    private ?Setting $translatable = null;
+    protected ?Setting $translatable = null;
 
     public function getDescription(): ?string
     {

@@ -38,7 +38,7 @@ class SettingCategory implements TranslatableInterface
      * @Hgabka\Translations(targetEntity="Hgabka\SettingsBundle\Entity\SettingCategoryTranslation")
      */
     #[Hgabka\Translations(targetEntity: SettingCategoryTranslation::class)]
-    private Collection $translations;
+    protected Collection $translations;
 
     /** @var Collection<int, Setting> */
     #[ORM\OneToMany(targetEntity: Setting::class, mappedBy: 'category')]
