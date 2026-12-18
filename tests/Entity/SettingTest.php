@@ -48,4 +48,14 @@ class SettingTest extends TestCase
             $redirect->getDomain(), $redirect->getOrigin(), $redirect->getTarget(), $redirect->isPermanent(),
         ]);
     }
+
+    public function testRedirectOfARowWithoutTheFlagIsPermanent(): void
+    {
+        // the column is nullable: a row that predates it is loaded with NULL
+        $redirect = new Redirect();
+        new \ReflectionProperty(Redirect::class, 'permanent')->setValue($redirect, null);
+
+        $this->assertTrue($redirect->isPermanent());
+        $this->assertFalse($redirect->setPermanent(false)->isPermanent());
+    }
 }

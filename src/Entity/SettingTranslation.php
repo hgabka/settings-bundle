@@ -5,13 +5,18 @@ namespace Hgabka\SettingsBundle\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\Entity\TranslationTrait;
-use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\Doctrine\Translatable\TranslationInterface;
 
+/**
+ * @implements TranslationInterface<Setting>
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'hg_settings_settings_translation')]
 class SettingTranslation implements TranslationInterface
 {
+    /**
+     * @use TranslationTrait<Setting>
+     */
     use TranslationTrait;
 
     #[ORM\Column(name: 'description', type: 'string', nullable: true)]
@@ -26,7 +31,7 @@ class SettingTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\SettingsBundle\Entity\Setting")
      */
     #[Hgabka\Translatable(targetEntity: Setting::class)]
-    private ?TranslatableInterface $translatable = null; // @phpstan-ignore property.unusedType
+    private ?Setting $translatable = null;
 
     public function getDescription(): ?string
     {

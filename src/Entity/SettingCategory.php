@@ -11,10 +11,16 @@ use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\SettingsBundle\Repository\SettingCategoryRepository;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 
+/**
+ * @implements TranslatableInterface<SettingCategoryTranslation>
+ */
 #[ORM\Entity(repositoryClass: SettingCategoryRepository::class)]
 #[ORM\Table(name: 'hg_settings_setting_category')]
 class SettingCategory implements TranslatableInterface
 {
+    /**
+     * @use TranslatableTrait<SettingCategoryTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -27,12 +33,12 @@ class SettingCategory implements TranslatableInterface
     private ?int $position = null;
 
     /**
-     * @var Collection<int, SettingCategoryTranslation>
+     * @var Collection<int|string, SettingCategoryTranslation>
      *
      * @Hgabka\Translations(targetEntity="Hgabka\SettingsBundle\Entity\SettingCategoryTranslation")
      */
     #[Hgabka\Translations(targetEntity: SettingCategoryTranslation::class)]
-    private Collection $translations; // @phpstan-ignore property.onlyWritten
+    private Collection $translations;
 
     /** @var Collection<int, Setting> */
     #[ORM\OneToMany(targetEntity: Setting::class, mappedBy: 'category')]

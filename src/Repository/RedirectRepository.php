@@ -4,6 +4,7 @@ namespace Hgabka\SettingsBundle\Repository;
 
 use Doctrine\ORM\EntityRepository;
 use Hgabka\SettingsBundle\Entity\Redirect;
+use SortDirection;
 
 /**
  * @extends EntityRepository<Redirect>
@@ -31,7 +32,7 @@ class RedirectRepository extends EntityRepository
         $redirects = $this->createQueryBuilder('r')
             ->where('r.origin LIKE :wildcard')
             ->setParameter('wildcard', '%/*')
-            ->orderBy('r.id', 'ASC')
+            ->orderBy('r.id', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
