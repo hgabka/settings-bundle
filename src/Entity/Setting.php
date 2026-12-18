@@ -60,7 +60,7 @@ class Setting implements TranslatableInterface
      * @Hgabka\Translations(targetEntity="Hgabka\SettingsBundle\Entity\SettingTranslation")
      */
     #[Hgabka\Translations(targetEntity: SettingTranslation::class)]
-    private Collection $translations;
+    protected Collection $translations;
 
     /**
      * constructor.
