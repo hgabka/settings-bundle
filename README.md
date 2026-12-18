@@ -215,3 +215,7 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.14.1
 
 - Hiányzó admin breadcrumb fordítások (`link_not_found_list`, németül az átirányításoké is).
+
+## 8.15.0
+
+- A fordítható entitások (`Setting`, `SettingCategory`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`), a felesleges `@phpstan-ignore` megjegyzések kikerültek. A `Redirect::$permanent` `?bool` (az oszlop nullable), az `isPermanent()` a NULL értéket `true`-nak veszi. A `RedirectRepository::findWildcards()` `SortDirection`-t használ (Doctrine ORM deprecation). Követelmény: `hgabka/utils-bundle` ^8.12.0.

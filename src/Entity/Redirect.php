@@ -29,7 +29,7 @@ class Redirect
     protected ?string $target = null;
 
     #[ORM\Column(name: 'permanent', type: 'boolean', nullable: true)]
-    protected bool $permanent = true;
+    protected ?bool $permanent = true;
 
     /** Created by the system (e.g. when the URL of a page changes): it may be changed or removed by it */
     #[ORM\Column(name: 'automatic', type: 'boolean', options: ['default' => false])]
@@ -83,7 +83,8 @@ class Redirect
 
     public function isPermanent(): bool
     {
-        return $this->permanent;
+        // a row that predates the column has NULL: it is as permanent as the default
+        return $this->permanent ?? true;
     }
 
     public function setPermanent(bool $permanent): self

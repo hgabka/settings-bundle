@@ -11,11 +11,17 @@ use Hgabka\SettingsBundle\Repository\SettingRepository;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
+/**
+ * @implements TranslatableInterface<SettingTranslation>
+ */
 #[ORM\Entity(repositoryClass: SettingRepository::class)]
 #[ORM\Table(name: 'hg_settings_settings')]
 #[UniqueEntity(fields: ['name'], message: 'A megadott névvel már létezik beállítás', errorPath: 'name')]
 class Setting implements TranslatableInterface
 {
+    /**
+     * @use TranslatableTrait<SettingTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -49,12 +55,12 @@ class Setting implements TranslatableInterface
     protected ?string $generalValue = null;
 
     /**
-     * @var Collection<int, SettingTranslation>
+     * @var Collection<int|string, SettingTranslation>
      *
      * @Hgabka\Translations(targetEntity="Hgabka\SettingsBundle\Entity\SettingTranslation")
      */
     #[Hgabka\Translations(targetEntity: SettingTranslation::class)]
-    private Collection $translations; // @phpstan-ignore property.onlyWritten
+    private Collection $translations;
 
     /**
      * constructor.
