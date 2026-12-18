@@ -24,6 +24,9 @@ jobs:
                   php-version: '8.4'
                   coverage: none
 
+            - name: Read the hgabka packages with git, not with the GitHub API (the API limit of the runner is exhausted by the tags)
+              run: php -r '$c = json_decode(file_get_contents("composer.json"), true); foreach ($c["repositories"] ?? [] as $i => $r) { $c["repositories"][$i]["no-api"] = true; } file_put_contents("composer.json", json_encode($c, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));'
+
             - name: Install the dependencies
               run: composer install --no-interaction --no-progress
 
