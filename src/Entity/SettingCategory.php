@@ -28,10 +28,6 @@ class SettingCategory implements TranslatableInterface
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[ORM\Column(name: 'position', type: 'integer')]
-    #[Gedmo\SortablePosition]
-    private ?int $position = null;
-
     /**
      * @var Collection<int|string, SettingCategoryTranslation>
      *
@@ -39,6 +35,10 @@ class SettingCategory implements TranslatableInterface
      */
     #[Hgabka\Translations(targetEntity: SettingCategoryTranslation::class)]
     protected Collection $translations;
+
+    #[ORM\Column(name: 'position', type: 'integer')]
+    #[Gedmo\SortablePosition]
+    private ?int $position = null;
 
     /** @var Collection<int, Setting> */
     #[ORM\OneToMany(targetEntity: Setting::class, mappedBy: 'category')]
