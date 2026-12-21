@@ -58,12 +58,12 @@ class SettingTypesTest extends TestCase
     #[DataProvider('types')]
     public function testFormTypeOptions(string $class, string $id): void
     {
-        $this->assertIsArray((new $class())->getFormTypeOptions() ?? []);
+        $this->assertIsArray(new $class()->getFormTypeOptions() ?? []);
     }
 
     public function testTypeIdsAreUnique(): void
     {
-        $ids = array_map(static fn (array $row): string => (new $row[0]())->getId(), self::types());
+        $ids = array_map(static fn (array $row): string => new $row[0]()->getId(), self::types());
 
         $this->assertSame($ids, array_unique($ids));
     }

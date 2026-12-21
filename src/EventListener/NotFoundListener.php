@@ -17,7 +17,7 @@ use function strlen;
  * Counts the addresses that ended in a 404, so that the editors can redirect them. It runs after the response
  * was sent, with plain SQL: no entity events, so it does not look like a content change (e.g. to the HTTP cache).
  */
-class NotFoundListener
+readonly class NotFoundListener
 {
     /** internal and admin addresses, files and the usual probes of robots */
     private const string IGNORED = '#^/(?:_|(?:[a-z]{2}/)?admin(?:/|$))|\.(?:php\d?|aspx?|cgi|env|ini|log|sql|bak|zip|gz|map|js|css|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|txt|xml|json|ya?ml)$|/wp-|/\.(?!well-known)#i';
@@ -26,12 +26,12 @@ class NotFoundListener
      * @param list<string> $ignore further regular expressions
      */
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly array $ignore = [],
-        private readonly int $maxEntries = 1000,
-        private readonly ?LoggerInterface $logger = null,
-        private readonly bool $onlyWithReferer = false,
-        private readonly ?string $ignoredUserAgents = null,
+        private EntityManagerInterface $em,
+        private array $ignore = [],
+        private int $maxEntries = 1000,
+        private ?LoggerInterface $logger = null,
+        private bool $onlyWithReferer = false,
+        private ?string $ignoredUserAgents = null,
     ) {
     }
 
