@@ -5,33 +5,6 @@ on:
         branches: [master, v8]
     pull_request:
 
-env:
-    # the packages of the hgabka family are required with git@ URLs: the runner has no SSH key, https works (the repositories are public)
-    GIT_CONFIG_COUNT: 1
-    GIT_CONFIG_KEY_0: 'url.https://github.com/.insteadOf'
-    GIT_CONFIG_VALUE_0: 'git@github.com:'
-    COMPOSER_ROOT_VERSION: '8.99.0'
-
 jobs:
     check:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v5
-
-            - name: Set up PHP
-              uses: shivammathur/setup-php@v2
-              with:
-                  php-version: '8.4'
-                  coverage: none
-
-            - name: Read the hgabka packages with git, not with the GitHub API (the API limit of the runner is exhausted by the tags)
-              run: php -r '$c = json_decode(file_get_contents("composer.json"), true); foreach ($c["repositories"] ?? [] as $i => $r) { $c["repositories"][$i]["no-api"] = true; } file_put_contents("composer.json", json_encode($c, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));'
-
-            - name: Install the dependencies
-              run: composer install --no-interaction --no-progress
-
-            - name: Tests
-              run: vendor/bin/phpunit
-
-            - name: PHPStan (level 7, no baseline)
-              run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        uses: hgabka/ci/.github/workflows/bundle.yml@v1
