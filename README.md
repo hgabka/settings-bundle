@@ -100,6 +100,49 @@ CONTACT_EMAIL=teszt@example.com
 - Az adminban a mező zárolt, a felülírt értéket mutatja (titkokat ezért ne ide tegyél); a mentés a tárolt értéket nem bántja.
 - A `Setting` entitásból közvetlenül olvasó kód a tárolt értéket látja.
 
+### Beállítás-csoportok a kódban
+
+A kódban használt beállításokat egy PHP osztály is deklarálhatja. Az osztály injektálható, a property-k típusosak, és a hiányzó beállítások egy paranccsal létrejönnek az adatbázisban.
+
+```php
+use Hgabka\SettingsBundle\Attribute\Setting;
+use Hgabka\SettingsBundle\Attribute\SettingGroup;
+
+#[SettingGroup('seo')]
+final class SeoSettings
+{
+    #[Setting(description: 'Alapértelmezett oldalcím', cultureAware: true)]
+    public string $defaultTitle = 'Címlap';     // seo_default_title
+
+    #[Setting]
+    public int $pageSize = 10;                  // seo_page_size
+
+    #[Setting(type: 'email', name: 'contact_email')]
+    public ?string $contact = null;             // contact_email
+}
+```
+
+```php
+public function __construct(private readonly SeoSettings $seo) {}
+
+$this->seo->defaultTitle;                       // az aktuális nyelven
+$groups->create(SeoSettings::class, 'en');      // SettingGroups: adott nyelven
+```
+
+```bash
+bin/console hgabka:settings:sync [--dry-run]    # deploykor, a cache:clear után
+```
+
+- Az osztály a projekt szolgáltatásai között legyen (autoconfigure); a csoportot az attribútum jelöli ki.
+- **A csoportnak nincs köze az admin kategóriáihoz.** A neve csak a beállításnevek előtagja (üresen nincs előtag). Az új beállítás kategória nélkül jön létre, az „Összes beállítás” alatt látszik, és az adminban sorolható be.
+- A szinkron csak a hiányzókat hozza létre: meglévő beállítás értékéhez, leírásához, típusához nem nyúl (az eltérő típust jelzi). A kódból törölt property beállítása megmarad.
+- `#[Setting]` paraméterei: `type` (a típus id-ja vagy osztálya; `string`, `int`, `float`, `bool`, dátum property-nél elhagyható), `default` (vagy a property alapértéke), `description` (szöveg vagy fordítási kulcs), `name` (teljes név), `cultureAware`, `required` (alapból igaz, kivéve `bool` és nullázható property), `editable`, `visible`.
+- A property az alapértéket adja, amíg a beállítás nem létezik. Ha létezik, de üres: nullázható property-nél `null`, egyébként az alapérték (`string` property-nél az üres szöveg megmarad).
+- A szöveges `default` a tárolt alakban értendő (pl. dátumnál `'2026-01-31'`).
+- A property nem lehet `static`, `readonly` vagy konstruktorban deklarált; az osztály konstruktora nem fut le.
+- Az objektum az első property olvasásakor töltődik fel, kérésenként / Messenger üzenetenként újra. A környezeti felülírás (`overrides`) itt is érvényes.
+- A `$settings->get('seo_default_title')` továbbra is működik.
+
 ### Keresés a listában
 
 A `show_search: true` beállítással a lista fölött középen kereső jelenik meg (alapból nincs). A leírásokban keres (kis- és nagybetűtől, ékezettől függetlenül, több szónál mindegyiknek szerepelnie kell). Kategóriák esetén az összes kategóriában keres, a találatoknál jelzi a kategóriát; a mező törlése visszaadja az aktív fület. A listasablont felülíró projektben a `list.html.twig` / `list_row.html.twig` blokkjait ehhez igazítani kell.
@@ -252,3 +295,9 @@ MIT, lásd: [LICENSE](LICENSE).
 
 - Beállítások felülírása a környezetből: `hgabka_settings.overrides` (lásd a „Felülírás a környezetből” szakaszt). Alapból üres, a viselkedés nem változik.
 - A lista sorának sablonja (`list_row.html.twig`) zár ikont kapott: a felülíró projektekben érdemes átvenni.
+
+## 8.17.0
+
+- Beállítás-csoportok a kódban: `#[SettingGroup]` / `#[Setting]` attribútumok, injektálható típusos objektum és `hgabka:settings:sync` parancs (lásd a „Beállítás-csoportok a kódban” szakaszt).
+- A `SettingsManager` `kernel.reset`-kor és a cache ürítésekor eldobja a memóriában tartott értékeket (hosszan futó workerben eddig a régit adta).
+

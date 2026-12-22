@@ -3,9 +3,13 @@
 namespace Hgabka\SettingsBundle\DependencyInjection;
 
 use Exception;
+use Hgabka\SettingsBundle\Attribute\SettingGroup;
+use Hgabka\SettingsBundle\Group\SettingGroupMetadata;
+use Hgabka\SettingsBundle\Group\SettingGroups;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Hgabka\SettingsBundle\Model\SettingTypeInterface;
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
@@ -49,6 +53,10 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
             $loader->load('not_found.yaml');
         }
 
+        $container->registerAttributeForAutoconfiguration(SettingGroup::class, static function (ChildDefinition $definition): void {
+            $definition->addTag('hg_settings.group');
+        });
+
         $container
             ->registerForAutoconfiguration(SettingTypeInterface::class)
             ->addTag('hg_setting.setting_type')
@@ -61,6 +69,8 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
      */
     public function process(ContainerBuilder $container): void
     {
+        $this->processGroups($container);
+
         // always first check if the primary service is defined
         if (!$container->has(SettingsManager::class)) {
             return;
@@ -80,5 +90,32 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
                 ]);
             }
         }
+    }
+
+    /**
+     * The services of the setting groups are lazy objects filled from the settings.
+     */
+    private function processGroups(ContainerBuilder $container): void
+    {
+        $groups = [];
+        foreach (array_keys($container->findTaggedServiceIds('hg_settings.group')) as $id) {
+            $definition = $container->getDefinition($id);
+            if ($definition->isAbstract()) {
+                continue;
+            }
+
+            $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $id);
+            // fails here, at the build, on a group that can not work
+            SettingGroupMetadata::read($class);
+            $groups[] = $class;
+
+            $definition
+                ->setAutowired(false)
+                ->setArguments([$class])
+                ->setFactory([new Reference(SettingGroups::class), 'create'])
+            ;
+        }
+
+        $container->setParameter('hg_settings.groups', $groups);
     }
 }
