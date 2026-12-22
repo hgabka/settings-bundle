@@ -77,6 +77,29 @@ A Sonata adminban (`SettingAdmin`, `creator_role` jogosultsággal) létrehozhat�
 | `culture_aware` | nyelvenként külön érték (különben egy közös `general_value`) |
 | `required`, `editable`, `visible` | kötelező / szerkeszthető / látható-e az adminban |
 
+### Felülírás a környezetből
+
+Egy beállítás értékét a környezet is megadhatja: ez erősebb az adatbázisban tároltnál. Így egy éles adatbázis másolata nem hozza át a fejlesztői vagy staging gépre az éles e-mail-címeket, API-kulcsokat, webhook URL-eket.
+
+```yaml
+hgabka_settings:
+    overrides:
+        contact_email: '%env(default::CONTACT_EMAIL)%'        # a beállítás neve: érték
+        debug_banner: '%env(default::bool:DEBUG_BANNER)%'
+```
+
+```dotenv
+# .env.local a fejlesztői gépen; élesben nincs megadva
+CONTACT_EMAIL=teszt@example.com
+```
+
+- A `null` érték nem ír felül: a `default::` előtaggal a hiányzó (vagy üres) env változó `null`, ilyenkor az adatbázis értéke él. A `false` és a `0` felülírás.
+- A `get()`, `getValues()`, `replaceSettings()` és a Twig függvények a felülírt értéket adják; cache-t nem kell törölni.
+- Az érték nem megy át a beállítás-típuson, ezért a típusát a konfig adja meg (`bool:`, `int:`, `float:`). Szöveges, szám és igen/nem beállításokhoz való, a dátum típusokhoz nem.
+- Nyelvfüggő beállításnál minden nyelven ugyanaz az érték.
+- Az adminban a mező zárolt, a felülírt értéket mutatja (titkokat ezért ne ide tegyél); a mentés a tárolt értéket nem bántja.
+- A `Setting` entitásból közvetlenül olvasó kód a tárolt értéket látja.
+
 ### Keresés a listában
 
 A `show_search: true` beállítással a lista fölött középen kereső jelenik meg (alapból nincs). A leírásokban keres (kis- és nagybetűtől, ékezettől függetlenül, több szónál mindegyiknek szerepelnie kell). Kategóriák esetén az összes kategóriában keres, a találatoknál jelzi a kategóriát; a mező törlése visszaadja az aktív fület. A listasablont felülíró projektben a `list.html.twig` / `list_row.html.twig` blokkjait ehhez igazítani kell.
@@ -224,3 +247,8 @@ MIT, lásd: [LICENSE](LICENSE).
 
 - Javítás: a fordítható entitások `$translations` és `$translatable` property-jei `protected` láthatóságúak (PHPStan 7-es szint).
 - Új: GitHub Actions CI (tesztek és PHPStan 7-es szint), a fejlesztői függőségek között a vizsgált csomagokkal.
+
+## 8.16.0
+
+- Beállítások felülírása a környezetből: `hgabka_settings.overrides` (lásd a „Felülírás a környezetből” szakaszt). Alapból üres, a viselkedés nem változik.
+- A lista sorának sablonja (`list_row.html.twig`) zár ikont kapott: a felülíró projektekben érdemes átvenni.

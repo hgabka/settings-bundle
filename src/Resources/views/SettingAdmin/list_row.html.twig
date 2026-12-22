@@ -1,5 +1,8 @@
 {% if creator %}
     <td>
+        {% if is_setting_overridden(setting.name) %}
+            <i class="fa fa-lock" aria-hidden="true" title="{{ 'hg_settings.label.env_locked'|trans }}"></i>
+        {% endif %}
         {{ setting.getName }}
     </td>
 {% endif %}

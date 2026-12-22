@@ -22,6 +22,7 @@ class HgabkaSettingsTwigExtension extends AbstractExtension
         return [
             new TwigFunction('get_setting', $this->getSetting(...)),
             new TwigFunction('is_setting_visible', $this->isSettingVisible(...)),
+            new TwigFunction('is_setting_overridden', $this->settingManager->hasOverride(...)),
         ];
     }
 

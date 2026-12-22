@@ -48,6 +48,9 @@ hg_settings:
         editable: Értéke változtatható
         category: Kategória
         all_category: Összes beállítás
+        env_locked: 'Környezet által beállított'
+        'yes': 'Igen'
+        'no': 'Nem'
     types:
         string: Karakterlánc
         email: Email cím

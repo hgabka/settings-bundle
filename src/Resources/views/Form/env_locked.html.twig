@@ -1,0 +1,5 @@
+{% if override is same as(true) %}{{ 'hg_settings.label.yes'|trans }}{% elseif override is same as(false) %}{{ 'hg_settings.label.no'|trans }}{% else %}{{ override }}{% endif %}
+<span class="label label-default">
+    <i class="fa fa-lock" aria-hidden="true"></i>
+    {{ 'hg_settings.label.env_locked'|trans }}
+</span>

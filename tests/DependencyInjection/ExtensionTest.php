@@ -18,7 +18,7 @@ class ExtensionTest extends TestCase
     {
         $config = new Processor()->processConfiguration(new Configuration(), []);
 
-        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN', 'show_search' => false, 'not_found_log' => ['enabled' => false, 'max_entries' => 1000, 'only_with_referer' => false, 'ignored_user_agents' => $config['not_found_log']['ignored_user_agents'], 'ignore' => []], 'cache' => ['pool' => null, 'ttl' => null]], $config);
+        $this->assertSame(['editor_role' => 'ROLE_SETTING_ADMIN', 'creator_role' => 'ROLE_SUPER_ADMIN', 'show_search' => false, 'not_found_log' => ['enabled' => false, 'max_entries' => 1000, 'only_with_referer' => false, 'ignored_user_agents' => $config['not_found_log']['ignored_user_agents'], 'ignore' => []], 'overrides' => [], 'cache' => ['pool' => null, 'ttl' => null]], $config);
     }
 
     public function testRolesBecomeParameters(): void
