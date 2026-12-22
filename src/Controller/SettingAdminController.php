@@ -8,9 +8,16 @@ use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Form\SettingsType;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use LogicException;
 use Sonata\AdminBundle\Controller\CRUDController as Controller;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\Form\Exception\RuntimeException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -29,6 +36,16 @@ class SettingAdminController extends Controller
         $this->settingsManager = $settingsManager;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws RuntimeException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     * @throws AccessDeniedException
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws \RuntimeException
+     */
     public function listAction(Request $request): Response
     {
         if (!$this->isGranted($this->getParameter('hg_settings.editor_role'))) {
@@ -87,6 +104,11 @@ class SettingAdminController extends Controller
             ]);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     * @throws SessionNotFoundException
+     */
     public function saveCategoryAction(Request $request): Response
     {
         if ($this->admin instanceof SettingAdmin && $this->admin->hasAccess('list')) {

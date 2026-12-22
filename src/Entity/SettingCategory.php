@@ -10,6 +10,7 @@ use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\SettingsBundle\Repository\SettingCategoryRepository;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
+use RuntimeException;
 
 /**
  * @implements TranslatableInterface<SettingCategoryTranslation>
@@ -77,6 +78,9 @@ class SettingCategory implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getName();

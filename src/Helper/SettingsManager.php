@@ -11,6 +11,9 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\Validator\Constraint;
 
 use function array_key_exists;
@@ -55,6 +58,9 @@ class SettingsManager
      */
     /**
      * @param list<mixed> $arguments
+     *
+     * @throws Exception
+     * @throws \Psr\Cache\InvalidArgumentException
      */
     public function __call(string $method, array $arguments): mixed
     {
@@ -70,6 +76,10 @@ class SettingsManager
     /**
      * Az összes beállítás lekérdezése a cache-ből.
      *
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
+     *
      * @return array<string, mixed>
      */
     public function getCacheData(): array
@@ -83,6 +93,10 @@ class SettingsManager
 
     /**
      * Beállítás hozzáadása a cache-hez.
+     *
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
      */
     public function addSettingToCache(Setting $setting): bool
     {
@@ -100,6 +114,8 @@ class SettingsManager
 
     /**
      * Beállítás törlése a cache-ből.
+     *
+     * @throws \Psr\Cache\InvalidArgumentException
      */
     public function removeFromCache(?string $name): bool
     {
@@ -116,6 +132,9 @@ class SettingsManager
         return true;
     }
 
+    /**
+     * @throws \Psr\Cache\InvalidArgumentException
+     */
     public function clearCache(): void
     {
         // only the key of the settings: the pool can be shared with other caches
@@ -123,6 +142,10 @@ class SettingsManager
     }
 
     /**
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
+     *
      * @return array<string, array{type: null|string, value: array<string, mixed>}>
      */
     public function regenerateCache(): array
@@ -140,6 +163,11 @@ class SettingsManager
 
     /**
      * @param mixed $defaultValue what is returned when there is no setting with the name
+     *
+     * @throws InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
      */
     public function get(string $name, ?string $locale = null, mixed $defaultValue = null): mixed
     {
@@ -160,6 +188,8 @@ class SettingsManager
     }
 
     /**
+     * @throws ParameterNotFoundException
+     *
      * @return array<string>
      */
     public function getLocales(): array
@@ -221,6 +251,9 @@ class SettingsManager
 
     /**
      * @param array<string, mixed> $values
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     public function setValuesByCultures(Setting $setting, array $values): void
     {
@@ -278,6 +311,11 @@ class SettingsManager
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
+     *
      * @return array<string, mixed>
      */
     public function getValues(?string $locale = null): array
@@ -299,6 +337,12 @@ class SettingsManager
         return $this->cachedValues[$locale];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
+     */
     public function replaceSettings(string $target, string $prefix = '', string $postfix = '', ?callable $callable = null, ?string $locale = null): string
     {
         $pairs = [];
@@ -329,6 +373,9 @@ class SettingsManager
     }
 
     /**
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
+     *
      * @return array{value: array<string, mixed>, type: null|string}
      */
     protected function convertToCache(Setting $setting): array

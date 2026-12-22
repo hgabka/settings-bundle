@@ -5,6 +5,7 @@ namespace Hgabka\SettingsBundle\EventListener;
 use Hgabka\SettingsBundle\Event\SettingFormTypeEvent;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\Form\Exception\InvalidArgumentException;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Validator\Constraint;
 
@@ -23,6 +24,8 @@ abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
     /**
      * @param array<string, mixed>                 $options
      * @param null|class-string<FormTypeInterface> $newType
+     *
+     * @throws InvalidArgumentException
      */
     protected function replaceChild(SettingFormTypeEvent $event, string $name, array $options, ?string $newType = null): void
     {
@@ -36,6 +39,8 @@ abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
     /**
      * @param array<string, mixed>                 $options
      * @param null|class-string<FormTypeInterface> $newType
+     *
+     * @throws InvalidArgumentException
      */
     protected function replaceChildren(SettingFormTypeEvent $event, array $options, ?string $newType = null): void
     {
@@ -49,6 +54,8 @@ abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
 
     /**
      * @param array<Constraint>|Constraint $constraints
+     *
+     * @throws InvalidArgumentException
      */
     protected function addConstraintsToChild(SettingFormTypeEvent $event, string $name, array|Constraint $constraints): void
     {
@@ -63,6 +70,8 @@ abstract class BaseSettingFormTypeSubscriber implements EventSubscriberInterface
 
     /**
      * @param array<Constraint>|Constraint $constraints
+     *
+     * @throws InvalidArgumentException
      */
     protected function addConstraints(SettingFormTypeEvent $event, array|Constraint $constraints): void
     {

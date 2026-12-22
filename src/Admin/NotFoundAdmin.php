@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\Admin;
 
 use Hgabka\SettingsBundle\Entity\NotFound;
+use LogicException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
@@ -27,6 +28,9 @@ class NotFoundAdmin extends AbstractAdmin
         $sortValues[DatagridInterface::SORT_ORDER] = 'DESC';
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureListFields(ListMapper $list): void
     {
         $list
@@ -44,6 +48,9 @@ class NotFoundAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter

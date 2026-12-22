@@ -4,6 +4,7 @@ namespace Hgabka\SettingsBundle\Validator;
 
 use Exception;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
+use Psr\Cache\InvalidArgumentException;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
@@ -16,6 +17,7 @@ class SettingValidator extends ConstraintValidator
 
     /**
      * @throws Exception
+     * @throws InvalidArgumentException
      */
     public function validate(mixed $value, Constraint $constraint): void
     {

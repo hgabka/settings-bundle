@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\EventListener;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -84,6 +85,9 @@ readonly class NotFoundListener
         return '' !== $userAgent && 1 !== preg_match($this->ignoredUserAgents, $userAgent);
     }
 
+    /**
+     * @throws Exception
+     */
     private function count(string $domain, string $path, ?string $referer): void
     {
         $connection = $this->em->getConnection();

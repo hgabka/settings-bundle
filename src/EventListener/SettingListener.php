@@ -9,6 +9,9 @@ use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Events;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
+use Psr\Cache\InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 
 /**
  * Class SettingSubscriber.
@@ -25,6 +28,11 @@ readonly class SettingListener
     {
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
+     */
     public function postPersist(PostPersistEventArgs $args): void
     {
         $object = $args->getObject();
@@ -34,6 +42,9 @@ readonly class SettingListener
         $this->settingsManager->addSettingToCache($object);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function preRemove(PreRemoveEventArgs $args): void
     {
         $object = $args->getObject();
@@ -43,6 +54,11 @@ readonly class SettingListener
         $this->settingsManager->removeFromCache($object->getName());
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
+     */
     public function postUpdate(PostUpdateEventArgs $args): void
     {
         $object = $args->getObject();

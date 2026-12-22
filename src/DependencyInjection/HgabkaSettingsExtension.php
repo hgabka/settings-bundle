@@ -8,6 +8,8 @@ use Hgabka\SettingsBundle\Model\SettingTypeInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader;
 use Symfony\Component\DependencyInjection\Reference;
@@ -52,6 +54,10 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
         ;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ServiceNotFoundException
+     */
     public function process(ContainerBuilder $container): void
     {
         // always first check if the primary service is defined
