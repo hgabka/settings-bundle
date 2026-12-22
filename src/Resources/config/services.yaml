@@ -43,6 +43,8 @@ services:
         class: '%hg_settings.settings_manager.class%'
         arguments: ["@doctrine", '@hgabka_utils.hgabka_utils', '@hg_settings.cache', '%hg_settings.cache.ttl%', '%hg_settings.overrides%']
         public: true
+        tags:
+            - { name: kernel.reset, method: reset }
 
     # the default pool of the settings (hgabka_settings.cache.pool changes it)
     hg_settings.cache.filesystem:
@@ -136,6 +138,19 @@ services:
     Hgabka\SettingsBundle\Controller\SettingAdminController:
         autowire: true
         autoconfigure: true        
+
+    Hgabka\SettingsBundle\Group\SettingGroups:
+        arguments: ['@hg_settings.settings_manager']
+        tags:
+            - { name: kernel.reset, method: reset }
+
+    Hgabka\SettingsBundle\Group\SettingGroupSynchronizer:
+        arguments: ['@doctrine', '@hg_settings.settings_manager', '%hg_settings.groups%', '@?translator']
+
+    Hgabka\SettingsBundle\Command\SyncSettingsCommand:
+        arguments: ['@Hgabka\SettingsBundle\Group\SettingGroupSynchronizer']
+        tags:
+            - { name: console.command }
 
     hg_settings.repositories.redirect:
         class:            Hgabka\SettingsBundle\Repository\RedirectRepository

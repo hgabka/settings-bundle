@@ -15,6 +15,7 @@ use RuntimeException;
 use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\Validator\Constraint;
+use Symfony\Contracts\Service\ResetInterface;
 
 use function array_key_exists;
 
@@ -23,7 +24,7 @@ use const PHP_INT_MAX;
 /**
  * Class SettingsManager.
  */
-class SettingsManager
+class SettingsManager implements ResetInterface
 {
     public const string CACHE_KEY = 'systemsettings';
 
@@ -76,6 +77,15 @@ class SettingsManager
     }
 
     /**
+     * Drops what was read into memory: between two requests or messages of a long running process.
+     */
+    public function reset(): void
+    {
+        $this->settings = null;
+        $this->cachedValues = [];
+    }
+
+    /**
      * Az összes beállítás lekérdezése a cache-ből.
      *
      * @throws \Psr\Cache\InvalidArgumentException
@@ -102,6 +112,8 @@ class SettingsManager
      */
     public function addSettingToCache(Setting $setting): bool
     {
+        $this->reset();
+
         if ($this->cache->hasItem(self::CACHE_KEY)) {
             $item = $this->cache->getItem(self::CACHE_KEY);
 
@@ -121,6 +133,8 @@ class SettingsManager
      */
     public function removeFromCache(?string $name): bool
     {
+        $this->reset();
+
         if ($this->cache->hasItem(self::CACHE_KEY)) {
             $item = $this->cache->getItem(self::CACHE_KEY);
             $data = $item->get() ?? [];
@@ -141,6 +155,7 @@ class SettingsManager
     {
         // only the key of the settings: the pool can be shared with other caches
         $this->cache->deleteItem(self::CACHE_KEY);
+        $this->reset();
     }
 
     /**
@@ -347,8 +362,8 @@ class SettingsManager
     {
         $locale = $this->utils->getCurrentLocale($locale);
         if (!array_key_exists($locale, $this->cachedValues)) {
-            $this->cachedValues[$locale] = [];
             $cacheData = $this->getCacheData();
+            $this->cachedValues[$locale] = [];
 
             if (!empty($cacheData)) {
                 foreach ($cacheData as $name => $data) {
