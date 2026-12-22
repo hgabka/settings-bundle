@@ -21,6 +21,19 @@ final class SettingGroupMetadata
     /**
      * @param class-string $class
      *
+     * @throws LogicException      when the class has no #[SettingGroup] attribute
+     * @throws ReflectionException
+     */
+    public static function group(string $class): SettingGroup
+    {
+        $group = (new ReflectionClass($class)->getAttributes(SettingGroup::class)[0] ?? null)?->newInstance();
+
+        return $group ?? throw new LogicException(sprintf('The class "%s" has no #[SettingGroup] attribute.', $class));
+    }
+
+    /**
+     * @param class-string $class
+     *
      * @throws LogicException      when the class can not be a setting group
      * @throws ReflectionException
      *
@@ -29,10 +42,7 @@ final class SettingGroupMetadata
     public static function read(string $class): array
     {
         $reflection = new ReflectionClass($class);
-        $group = ($reflection->getAttributes(SettingGroup::class)[0] ?? null)?->newInstance();
-        if (null === $group) {
-            throw new LogicException(sprintf('The class "%s" has no #[SettingGroup] attribute.', $class));
-        }
+        $group = self::group($class);
 
         $inflector = InflectorFactory::create()->build();
         $properties = [];

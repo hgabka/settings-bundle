@@ -5,6 +5,7 @@ namespace Hgabka\SettingsBundle\Group;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\Inflector\InflectorFactory;
 use Hgabka\SettingsBundle\Entity\Setting;
+use Hgabka\SettingsBundle\Entity\SettingCategory;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use InvalidArgumentException;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -42,8 +43,12 @@ class SettingGroupSynchronizer
         $em = $this->doctrine->getManager();
         $result = ['created' => [], 'mismatched' => []];
 
+        // the categories by the name in the attribute: groups can share one that is created now
+        $categories = [];
         foreach ($this->groups as $group) {
-            foreach (SettingGroupMetadata::read($group) as $property) {
+            $categoryName = SettingGroupMetadata::group($group)->category;
+            $properties = SettingGroupMetadata::read($group);
+            foreach ($properties as $property) {
                 $typeId = $this->typeId($property->type);
                 $existing = $repository->findOneBy(['name' => $property->settingName]);
                 if (null !== $existing) {
@@ -59,7 +64,11 @@ class SettingGroupSynchronizer
 
                 $result['created'][] = $property->settingName;
                 if (!$dryRun) {
-                    $em->persist($this->createSetting($property, $typeId));
+                    $setting = $this->createSetting($property, $typeId);
+                    if (null !== $categoryName) {
+                        $setting->setCategory($categories[$categoryName] ??= $this->category($categoryName, $properties));
+                    }
+                    $em->persist($setting);
                 }
             }
         }
@@ -70,6 +79,46 @@ class SettingGroupSynchronizer
         }
 
         return $result;
+    }
+
+    /**
+     * The category of the settings the group already has (so renaming it in the admin does not make a second one),
+     * otherwise the one with the same name, otherwise a new one.
+     *
+     * @param list<SettingProperty> $properties
+     */
+    private function category(string $name, array $properties): SettingCategory
+    {
+        $settings = $this->doctrine->getRepository(Setting::class);
+        foreach ($properties as $property) {
+            $category = $settings->findOneBy(['name' => $property->settingName])?->getCategory();
+            if (null !== $category) {
+                return $category;
+            }
+        }
+
+        $names = [];
+        foreach ($this->manager->getLocales() as $locale) {
+            $names[$locale] = $this->translator?->trans($name, [], 'messages', $locale) ?? $name;
+        }
+
+        foreach ($this->doctrine->getRepository(SettingCategory::class)->findAll() as $category) {
+            foreach ($names as $locale => $translated) {
+                // not translate(): that would add the missing translations to the category
+                $current = $category->getTranslations()->get($locale)?->getName();
+                if (null !== $current && mb_strtolower($current) === mb_strtolower($translated)) {
+                    return $category;
+                }
+            }
+        }
+
+        $category = new SettingCategory();
+        foreach ($names as $locale => $translated) {
+            $category->translate($locale)->setName($translated);
+        }
+        $this->doctrine->getManager()->persist($category);
+
+        return $category;
     }
 
     private function createSetting(SettingProperty $property, string $typeId): Setting

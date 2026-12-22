@@ -10,6 +10,7 @@ use Hgabka\SettingsBundle\Attribute\Setting as SettingAttribute;
 use Hgabka\SettingsBundle\Attribute\SettingGroup;
 use Hgabka\SettingsBundle\DependencyInjection\HgabkaSettingsExtension;
 use Hgabka\SettingsBundle\Entity\Setting;
+use Hgabka\SettingsBundle\Entity\SettingCategory;
 use Hgabka\SettingsBundle\Group\SettingGroupMetadata;
 use Hgabka\SettingsBundle\Group\SettingGroups;
 use Hgabka\SettingsBundle\Group\SettingGroupSynchronizer;
@@ -57,6 +58,16 @@ final class UntypedSettings
 
     #[SettingAttribute]
     public array $list = [];
+}
+
+#[SettingGroup('shop', category: 'Shop')]
+final class ShopSettings
+{
+    #[SettingAttribute]
+    public string $currency = 'HUF';
+
+    #[SettingAttribute]
+    public int $vat = 27;
 }
 
 class SettingGroupTest extends TestCase
@@ -184,6 +195,67 @@ class SettingGroupTest extends TestCase
         $this->assertNull($created['seo_indexed']->getCategory());
         $this->assertSame('Default title', $created['seo_default_title']->getDescription('en'));
         $this->assertTrue($created['slogan']->isCultureAware());
+    }
+
+    /**
+     * @param array<string, Setting> $existing
+     * @param list<SettingCategory>  $categories
+     *
+     * @return list<object> what was persisted
+     */
+    private function syncShop(array $existing, array $categories): array
+    {
+        $settings = $this->createStub(EntityRepository::class);
+        $settings->method('findOneBy')->willReturnCallback(static fn (array $by): ?Setting => $existing[$by['name']] ?? null);
+        $categoryRepository = $this->createStub(EntityRepository::class);
+        $categoryRepository->method('findAll')->willReturn($categories);
+        $persisted = [];
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('persist')->willReturnCallback(static function (object $object) use (&$persisted): void {
+            $persisted[] = $object;
+        });
+        $doctrine = $this->createStub(Registry::class);
+        $doctrine->method('getRepository')->willReturnCallback(static fn (string $class) => SettingCategory::class === $class ? $categoryRepository : $settings);
+        $doctrine->method('getManager')->willReturn($em);
+
+        new SettingGroupSynchronizer($doctrine, $this->manager(), [ShopSettings::class])->sync();
+
+        return $persisted;
+    }
+
+    public function testANewCategoryIsCreatedOnceForTheGroup(): void
+    {
+        [$category, $currency, $vat] = $this->syncShop([], []);
+
+        $this->assertSame('Shop', $category->getName('en'));
+        $this->assertSame($category, $currency->getCategory());
+        $this->assertSame($category, $vat->getCategory());
+    }
+
+    public function testACategoryWithTheSameNameIsUsed(): void
+    {
+        $category = new SettingCategory();
+        $category->translate('hu')->setName('SHOP');
+
+        $persisted = $this->syncShop([], [$category]);
+
+        $this->assertCount(2, $persisted);
+        $this->assertSame($category, $persisted[0]->getCategory());
+        $this->assertCount(1, $category->getTranslations());
+    }
+
+    public function testTheCategoryOfTheGroupIsFollowedWhenItWasRenamed(): void
+    {
+        $renamed = new SettingCategory();
+        $renamed->translate('hu')->setName('Webshop');
+        $existing = new Setting();
+        $existing->setType('string');
+        $existing->setCategory($renamed);
+
+        $persisted = $this->syncShop(['shop_currency' => $existing], []);
+
+        $this->assertCount(1, $persisted);
+        $this->assertSame($renamed, $persisted[0]->getCategory());
     }
 
     public function testTheServiceOfAGroupIsMadeByTheFactory(): void
