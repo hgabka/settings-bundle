@@ -159,7 +159,7 @@ $all   = $settings->getValues('hu');                         // az összes beál
 $text  = $settings->replaceSettings('Hívj: [phone]', '[', ']'); // [név] helyőrzők cseréje
 ```
 
-Az értékek `FilesystemAdapter` cache-ben (`<cache_dir>/settings`) vannak; mentéskor/törléskor a `SettingListener` frissíti őket (`addSettingToCache`, `removeFromCache`, `regenerateCache`, `clearCache`).
+Az értékek a beállított cache pool-ban vannak (alapból fájlcache, lásd a [Cache](#cache) szakaszt); mentéskor és törléskor a `SettingListener` frissíti őket (`addSettingToCache`, `removeFromCache`, `regenerateCache`, `clearCache`). Ezek a PSR-6 interfészt használják, ezért bármelyik pool-lal működnek.
 
 ### Olvasás Twigből
 
