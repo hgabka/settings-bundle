@@ -134,7 +134,8 @@ bin/console hgabka:settings:sync [--dry-run]    # deploykor, a cache:clear után
 ```
 
 - Az osztály a projekt szolgáltatásai között legyen (autoconfigure); a csoportot az attribútum jelöli ki.
-- **A csoportnak nincs köze az admin kategóriáihoz.** A neve csak a beállításnevek előtagja (üresen nincs előtag). Az új beállítás kategória nélkül jön létre, az „Összes beállítás” alatt látszik, és az adminban sorolható be.
+- A csoport neve a beállításnevek előtagja (üresen nincs előtag).
+- **Kategória (opcionális):** `#[SettingGroup('seo', category: 'SEO')]` (szöveg vagy fordítási kulcs). Az új beállítások ez alá kerülnek; nélküle kategória nélkül jönnek létre („Összes beállítás”). Csak létrehozáskor számít: az adminban átnevezhető a fül, átsorolható a beállítás. A szinkron először a csoport már meglévő beállításainak kategóriáját használja, ha nincs ilyen, az azonos nevűt, végül újat hoz létre.
 - A szinkron csak a hiányzókat hozza létre: meglévő beállítás értékéhez, leírásához, típusához nem nyúl (az eltérő típust jelzi). A kódból törölt property beállítása megmarad.
 - `#[Setting]` paraméterei: `type` (a típus id-ja vagy osztálya; `string`, `int`, `float`, `bool`, dátum property-nél elhagyható), `default` (vagy a property alapértéke), `description` (szöveg vagy fordítási kulcs), `name` (teljes név), `cultureAware`, `required` (alapból igaz, kivéve `bool` és nullázható property), `editable`, `visible`.
 - A property az alapértéket adja, amíg a beállítás nem létezik. Ha létezik, de üres: nullázható property-nél `null`, egyébként az alapérték (`string` property-nél az üres szöveg megmarad).
@@ -301,3 +302,6 @@ MIT, lásd: [LICENSE](LICENSE).
 - Beállítás-csoportok a kódban: `#[SettingGroup]` / `#[Setting]` attribútumok, injektálható típusos objektum és `hgabka:settings:sync` parancs (lásd a „Beállítás-csoportok a kódban” szakaszt).
 - A `SettingsManager` `kernel.reset`-kor és a cache ürítésekor eldobja a memóriában tartott értékeket (hosszan futó workerben eddig a régit adta).
 
+## 8.18.0
+
+- `#[SettingGroup(category: ...)]`: a szinkron az új beállításokat az admin kategóriája alá sorolja.
