@@ -48,6 +48,9 @@ hg_settings:
         editable: Editable
         category: Category
         all_category: All settings
+        env_locked: 'Set by the environment'
+        'yes': 'Yes'
+        'no': 'No'
     types:
         string: String
         email: Email address

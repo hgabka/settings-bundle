@@ -41,7 +41,7 @@ services:
 
     hg_settings.settings_manager:
         class: '%hg_settings.settings_manager.class%'
-        arguments: ["@doctrine", '@hgabka_utils.hgabka_utils', '@hg_settings.cache', '%hg_settings.cache.ttl%']
+        arguments: ["@doctrine", '@hgabka_utils.hgabka_utils', '@hg_settings.cache', '%hg_settings.cache.ttl%', '%hg_settings.overrides%']
         public: true
 
     # the default pool of the settings (hgabka_settings.cache.pool changes it)

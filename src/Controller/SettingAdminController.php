@@ -65,7 +65,8 @@ class SettingAdminController extends Controller
                     $settingId = str_replace('s-', '', $settingId);
                     $setting = $this->doctrine->getRepository(Setting::class)->find($settingId);
 
-                    if (null === $setting) {
+                    // a value given by the environment is not submitted: the stored one stays as it is
+                    if (null === $setting || $manager->hasOverride($setting->getName())) {
                         continue;
                     }
                     $type = $manager->getType($setting->getType());

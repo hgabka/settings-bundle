@@ -54,6 +54,12 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
             return;
         }
 
+        if ($this->settingsManager->hasOverride($setting->getName())) {
+            $this->addLockedFields($event);
+
+            return;
+        }
+
         $formType = $type->getFormType();
         $options = $type->getFormTypeOptions();
         $oneForm = $event->getFormBuilder();
@@ -98,6 +104,30 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
                     $oneForm->get($culture)->addModelTransformer($type->getFormTransformer());
                 }
             }
+        }
+    }
+
+    /**
+     * A value given by the environment can only be looked at. The field holds no data: the value must not get into
+     * the database (the controller skips these settings when saving).
+     */
+    private function addLockedFields(SettingFormTypeEvent $event): void
+    {
+        $setting = $event->getSetting();
+        $options = [
+            'attr' => ['class' => 'form-control'],
+            'template' => '@HgabkaSettings/Form/env_locked.html.twig',
+            'template_vars' => ['override' => $this->settingsManager->get($setting->getName())],
+        ];
+
+        if (!$setting->isCultureAware()) {
+            $event->getFormBuilder()->add('general_value', StaticControlType::class, ['label' => false] + $options);
+
+            return;
+        }
+
+        foreach ($this->settingsManager->getLocales() as $culture) {
+            $event->getFormBuilder()->add($culture, StaticControlType::class, ['label' => 'hg_settings.label.' . $culture] + $options);
         }
     }
 }

@@ -40,14 +40,16 @@ class SettingsManager
      * SettingsManager constructor.
      */
     /**
-     * @param CacheItemPoolInterface $cache    the pool of the settings (hgabka_settings.cache.pool); the manager owns only its own key in it
-     * @param null|int               $cacheTtl lifetime of the cached settings in seconds, null: until they are cleared
+     * @param CacheItemPoolInterface $cache     the pool of the settings (hgabka_settings.cache.pool); the manager owns only its own key in it
+     * @param null|int               $cacheTtl  lifetime of the cached settings in seconds, null: until they are cleared
+     * @param array<string, mixed>   $overrides values given by the environment (hgabka_settings.overrides), null: not overridden
      */
     public function __construct(
         protected readonly Registry $doctrine,
         protected readonly HgabkaUtils $utils,
         protected readonly CacheItemPoolInterface $cache,
         protected readonly ?int $cacheTtl = null,
+        protected readonly array $overrides = [],
     ) {
     }
 
@@ -162,6 +164,24 @@ class SettingsManager
     }
 
     /**
+     * Is the value of the setting given by the environment?
+     */
+    public function hasOverride(string $name): bool
+    {
+        return isset($this->overrides[$name]);
+    }
+
+    /**
+     * The values given by the environment, as they are: they do not go through the setting types.
+     *
+     * @return array<string, mixed>
+     */
+    public function getOverrides(): array
+    {
+        return array_filter($this->overrides, static fn (mixed $value): bool => null !== $value);
+    }
+
+    /**
      * @param mixed $defaultValue what is returned when there is no setting with the name
      *
      * @throws InvalidArgumentException
@@ -171,6 +191,11 @@ class SettingsManager
      */
     public function get(string $name, ?string $locale = null, mixed $defaultValue = null): mixed
     {
+        // the override wins without touching the cache, so a changed environment needs no cache clear
+        if ($this->hasOverride($name)) {
+            return $this->overrides[$name];
+        }
+
         if (empty($this->settings)) {
             $this->settings = $this->getCacheData();
         }
@@ -334,7 +359,7 @@ class SettingsManager
             }
         }
 
-        return $this->cachedValues[$locale];
+        return array_replace($this->cachedValues[$locale], $this->getOverrides());
     }
 
     /**
