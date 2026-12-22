@@ -6,6 +6,9 @@ use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Event\SettingFormTypeEvent;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -21,6 +24,11 @@ class SettingsType extends AbstractType
      */
     private array $settings;
 
+    /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     public function __construct(
         Registry $entityManager,
         private readonly EventDispatcherInterface $dispatcher,

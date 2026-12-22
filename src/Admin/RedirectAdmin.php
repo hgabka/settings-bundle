@@ -4,11 +4,13 @@ namespace Hgabka\SettingsBundle\Admin;
 
 use Hgabka\SettingsBundle\Entity\NotFound;
 use Hgabka\SettingsBundle\Entity\Redirect;
+use LogicException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\DoctrineORMAdminBundle\Model\ModelManager;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
@@ -16,6 +18,9 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  */
 class RedirectAdmin extends AbstractAdmin
 {
+    /**
+     * @throws LogicException
+     */
     public function configureListFields(ListMapper $list): void
     {
         $list
@@ -48,6 +53,9 @@ class RedirectAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws LogicException
+     */
     public function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
@@ -65,6 +73,8 @@ class RedirectAdmin extends AbstractAdmin
 
     /**
      * "Redirect" of the missing addresses opens the form with the origin filled in.
+     *
+     * @throws BadRequestException
      */
     protected function alterNewInstance(object $object): void
     {

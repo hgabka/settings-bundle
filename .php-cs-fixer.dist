@@ -26,6 +26,7 @@ return $config
         'echo_tag_syntax' => ['format' => 'long'],
         'no_unreachable_default_argument_value' => true,
         'no_useless_else' => true,
+        'new_expression_parentheses' => ['use_parentheses' => false],
         'no_useless_return' => true,
         'ordered_class_elements' => true,
         // A use function / use const sorok az osztályok után maradjanak

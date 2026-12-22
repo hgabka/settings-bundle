@@ -9,6 +9,7 @@ use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\SettingsBundle\Repository\SettingRepository;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
+use RuntimeException;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 /**
@@ -123,6 +124,9 @@ class Setting implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getValue(?string $locale = null): ?string
     {
         return $this->translate($locale)->getValue();
@@ -135,6 +139,8 @@ class Setting implements TranslatableInterface
 
     /**
      * Visszaadja a paraméterben kapott culture-höz tartozó értéket
+     *
+     * @throws RuntimeException
      *
      * @return string - az érték
      */
@@ -169,6 +175,9 @@ class Setting implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getDescription(?string $locale = null): ?string
     {
         return $this->translate($locale)->getDescription();

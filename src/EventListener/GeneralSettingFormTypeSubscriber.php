@@ -4,6 +4,8 @@ namespace Hgabka\SettingsBundle\EventListener;
 
 use Hgabka\SettingsBundle\Event\SettingFormTypeEvent;
 use Hgabka\UtilsBundle\Form\Type\StaticControlType;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -35,6 +37,11 @@ class GeneralSettingFormTypeSubscriber extends BaseSettingFormTypeSubscriber
         ];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws \Symfony\Component\Form\Exception\InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function onFormAdd(SettingFormTypeEvent $event): void
     {
         $setting = $event->getSetting();

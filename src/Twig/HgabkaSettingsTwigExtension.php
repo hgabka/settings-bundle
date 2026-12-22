@@ -4,6 +4,9 @@ namespace Hgabka\SettingsBundle\Twig;
 
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
+use InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -29,11 +32,20 @@ class HgabkaSettingsTwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
+     */
     public function getSetting(string $slug, ?string $locale = null): mixed
     {
         return $this->settingManager->get($slug, $locale);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function isSettingVisible(Setting $setting): bool
     {
         $type = $this->settingManager->getType($setting->getType());
@@ -41,6 +53,12 @@ class HgabkaSettingsTwigExtension extends AbstractExtension
         return $type->isVisible();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
+     */
     public function replaceSettings(?string $target, string $prefix = '', string $postfix = '', ?string $locale = null): ?string
     {
         if (empty($target)) {

@@ -7,15 +7,18 @@ use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Entity\SettingCategory;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
+use Psr\Cache\InvalidArgumentException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 use function count;
@@ -87,16 +90,25 @@ class SettingAdmin extends AbstractAdmin
         return $this->showSearch;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function postUpdate(object $object): void
     {
         $this->manager->clearCache();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function postPersist(object $object): void
     {
         $this->manager->clearCache();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function postRemove(object $object): void
     {
         $this->manager->clearCache();
@@ -133,6 +145,9 @@ class SettingAdmin extends AbstractAdmin
         return count($this->getCategories()) > 0;
     }
 
+    /**
+     * @throws SessionNotFoundException
+     */
     public function getActiveCategoryId(): int|string|null
     {
         if (!$this->useCategories()) {
@@ -146,6 +161,9 @@ class SettingAdmin extends AbstractAdmin
         return $session->get($key, null);
     }
 
+    /**
+     * @throws SessionNotFoundException
+     */
     public function setCategoryId(int|string|null $categoryId): void
     {
         $key = static::CATEGORY_SESSION_KEY;
@@ -200,6 +218,9 @@ class SettingAdmin extends AbstractAdmin
         return [];
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     */
     protected function configureFormFields(FormMapper $form): void
     {
         $form
