@@ -189,7 +189,16 @@ Saját típus: valósítsd meg a `Model\SettingTypeInterface`-t (`getId`, `getNa
 
 ## Átirányítások (Redirect)
 
-A `Redirect` entitás (`domain`, `origin`, `target`, `permanent`) az adminból (`RedirectAdmin`) szerkeszthető. A `Router\RedirectRouter` (`router` tag, prioritás: 255, tehát elsőként fut) a beérkező útvonalat a rögzített átirányításokhoz illeszti (jelenleg csak a `domain` nélküli rekordokat veszi figyelembe); a `/*`-ra végződő `origin` wildcardként működik (a `target` mögé másolja a maradék útvonalat). Az átirányítás a Symfony `RedirectController::urlRedirectAction`-jével történik (`permanent` → 301, különben 302).
+A `Redirect` entitás (`domain`, `origin`, `target`, `permanent`) az adminból (`RedirectAdmin`) szerkeszthető. A `Router\RedirectRouter` (`router` tag, prioritás: 255, tehát elsőként fut) a beérkező útvonalat a rögzített átirányításokhoz illeszti (a kérés domainjéhez kötött megelőzi az általánost); a `/*`-ra végződő `origin` wildcardként működik (a `target` mögé másolja a maradék útvonalat). Az átirányítás a Symfony `RedirectController::urlRedirectAction`-jével történik (`permanent` → 301, különben 302).
+
+### Import CSV-ből vagy XLSX-ből
+
+A lista „Importálás” gombja (`ROLE_HG_SETTINGS_ADMIN_REDIRECT_CREATE`, felülíráshoz `..._EDIT` is):
+
+- Az első sor az oszlopneveket tartalmazza. `origin` és `target` kötelező, `domain` és `permanent` elhagyható (`yes`/`no`, `1`/`0`, `igen`/`nem`; üresen `yes`), a többi oszlop kimarad. A lista exportja ilyen fájlt ad, így javítás után visszatölthető.
+- CSV: vessző, pontosvessző vagy tabulátor; UTF-8 vagy Windows-1250. XLSX-hez `phpoffice/phpspreadsheet` kell. Legfeljebb 10 000 sor és 5 MB.
+- Az azonos domainű és forrású átirányítás meglévőnek számít: alapból változatlan marad, a „felülírás” jelölővel a célja és a típusa frissül (és kézivé válik).
+- A hibás sorokat sorszámmal listázza, a többit beolvassa. A beolvasott címek kikerülnek a 404-naplóból.
 
 ## Tesztek
 

@@ -81,6 +81,7 @@
         "gedmo/doctrine-extensions": "^3.22",
         "hgabka/acl-bundle": "^7.1|^8.0",
         "hgabka/node-bundle": "^8.15",
+        "phpoffice/phpspreadsheet": "^2.4|^5.0",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-doctrine": "^2.1",
         "phpunit/phpunit": "^10.5|^11.0|^12.0|^13.0",
@@ -94,6 +95,9 @@
         "symfony/translation": "^8.0",
         "symfony/validator": "^7.0|^8.0",
         "symfony/yaml": "^7.0|^8.0"
+    },
+    "suggest": {
+        "phpoffice/phpspreadsheet": "Required to import redirects from XLSX: ^2.4 or ^5.0"
     },
     "autoload": {
         "psr-4": {

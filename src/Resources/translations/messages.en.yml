@@ -5,6 +5,29 @@ breadcrumb:
     link_redirect_create: New redirect
     link_not_found_list: Missing pages (404)
 hg_settings:
+    redirect_import:
+        button: 'Import'
+        title: 'Import redirects'
+        file: 'File (CSV or XLSX)'
+        overwrite: 'Overwrite the existing redirects'
+        submit: 'Import'
+        back: 'Back to the list'
+        line: 'Line'
+        problem: 'Problem'
+        help: 'The first row names the columns: origin and target are required, domain and permanent (yes/no, empty means yes) are optional. The export of the list gives such a file. A redirect of the same domain and origin counts as existing.'
+        result: 'New: %created%, changed: %updated%, left as it was: %skipped%, rows with errors: %failed%.'
+        error:
+            format: 'Only a CSV or XLSX file can be uploaded.'
+            unreadable: 'The file can not be read.'
+            too_many_rows: 'The file has more than 10,000 rows.'
+            columns: 'The first row has no origin or target column.'
+            origin_missing: 'No origin.'
+            target_missing: 'No target.'
+            too_long: 'A value is longer than 255 characters.'
+            control_character: 'A value has a control character in it.'
+            same: 'The origin and the target are the same.'
+            permanent: 'The permanent column is yes or no.'
+            duplicate: 'This origin was already in the file.'
     not_found:
         redirect: 'Redirect'
         label:

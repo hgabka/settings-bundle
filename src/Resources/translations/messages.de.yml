@@ -5,6 +5,29 @@ breadcrumb:
     link_redirect_create: Neue Weiterleitung
     link_not_found_list: Fehlende Seiten (404)
 hg_settings:
+    redirect_import:
+        button: 'Importieren'
+        title: 'Weiterleitungen importieren'
+        file: 'Datei (CSV oder XLSX)'
+        overwrite: 'Vorhandene Weiterleitungen überschreiben'
+        submit: 'Importieren'
+        back: 'Zurück zur Liste'
+        line: 'Zeile'
+        problem: 'Fehler'
+        help: 'Die erste Zeile nennt die Spalten: origin und target sind Pflicht, domain und permanent (yes/no, leer bedeutet yes) sind optional. Der Export der Liste liefert eine solche Datei. Eine Weiterleitung mit gleicher Domain und Quelle gilt als vorhanden.'
+        result: 'Neu: %created%, geändert: %updated%, unverändert: %skipped%, fehlerhafte Zeilen: %failed%.'
+        error:
+            format: 'Nur eine CSV- oder XLSX-Datei kann hochgeladen werden.'
+            unreadable: 'Die Datei kann nicht gelesen werden.'
+            too_many_rows: 'Die Datei hat mehr als 10 000 Zeilen.'
+            columns: 'In der ersten Zeile fehlt die Spalte origin oder target.'
+            origin_missing: 'Keine Quelle.'
+            target_missing: 'Kein Ziel.'
+            too_long: 'Ein Wert ist länger als 255 Zeichen.'
+            control_character: 'Ein Wert enthält ein Steuerzeichen.'
+            same: 'Quelle und Ziel sind gleich.'
+            permanent: 'Die Spalte permanent ist yes oder no.'
+            duplicate: 'Diese Quelle kam in der Datei schon vor.'
     not_found:
         redirect: 'Weiterleiten'
         label:
