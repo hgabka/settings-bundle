@@ -106,6 +106,17 @@ class Redirect
         return $this;
     }
 
+    /** the export writes words: an empty cell could not be told apart from a missing value */
+    public function getExportPermanent(): string
+    {
+        return $this->isPermanent() ? 'yes' : 'no';
+    }
+
+    public function getExportAutomatic(): string
+    {
+        return $this->automatic ? 'yes' : 'no';
+    }
+
     #[Assert\Callback]
     public function validate(ExecutionContextInterface $context): void
     {

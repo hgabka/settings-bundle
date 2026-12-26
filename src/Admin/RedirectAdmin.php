@@ -9,6 +9,7 @@ use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\DoctrineORMAdminBundle\Model\ModelManager;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -105,6 +106,34 @@ class RedirectAdmin extends AbstractAdmin
     protected function preUpdate(object $object): void
     {
         $object->setAutomatic(false);
+    }
+
+    /**
+     * The columns the import reads back, named the same in every language.
+     */
+    protected function configureExportFields(): array
+    {
+        return [
+            'domain' => 'domain',
+            'origin' => 'origin',
+            'target' => 'target',
+            'permanent' => 'exportPermanent',
+            'automatic' => 'exportAutomatic',
+        ];
+    }
+
+    protected function configureRoutes(RouteCollectionInterface $collection): void
+    {
+        $collection->add('import');
+    }
+
+    protected function configureActionButtons(array $buttonList, string $action, ?object $object = null): array
+    {
+        if ('list' === $action && $this->hasAccess('create')) {
+            $buttonList['import'] = ['template' => '@HgabkaSettings/RedirectAdmin/import_button.html.twig'];
+        }
+
+        return $buttonList;
     }
 
     protected function configureBatchActions(array $actions): array

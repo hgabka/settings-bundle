@@ -1,0 +1,15 @@
+services:
+    Hgabka\SettingsBundle\Import\RedirectFileReader: ~
+
+    Hgabka\SettingsBundle\Import\RedirectImporter:
+        arguments: ['@doctrine.orm.entity_manager']
+
+    Hgabka\SettingsBundle\Form\RedirectImportType:
+        tags:
+            - { name: form.type }
+
+    Hgabka\SettingsBundle\Controller\RedirectAdminController:
+        autowire: true
+        autoconfigure: true
+        tags:
+            - { name: controller.service_arguments }

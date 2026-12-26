@@ -37,6 +37,7 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yaml');
+        $loader->load('redirect_import.yaml');
 
         $container->setParameter('hg_settings.editor_role', $config['editor_role']);
         $container->setParameter('hg_settings.creator_role', $config['creator_role']);

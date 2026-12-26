@@ -1,0 +1,45 @@
+{% extends base_template %}
+
+{% block title %}{{ 'hg_settings.redirect_import.title'|trans({}, 'messages') }}{% endblock %}
+{% block navbar_title %}{{ block('title') }}{% endblock %}
+
+{% block sonata_admin_content %}
+    {% if result %}
+        <div class="alert alert-{{ result.errors is empty ? 'success' : 'warning' }}">
+            {{ 'hg_settings.redirect_import.result'|trans({'%created%': result.created, '%updated%': result.updated, '%skipped%': result.skipped, '%failed%': result.errors|length}, 'messages') }}
+        </div>
+        {% if result.errors is not empty %}
+            <div class="box box-warning">
+                <div class="box-body table-responsive">
+                    <table class="table table-condensed">
+                        <thead>
+                            <tr>
+                                <th>{{ 'hg_settings.redirect_import.line'|trans({}, 'messages') }}</th>
+                                <th>{{ 'hg_settings.redirect_import.problem'|trans({}, 'messages') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for error in result.errors|slice(0, 200) %}
+                                <tr>
+                                    <td>{{ error.line }}</td>
+                                    <td>{{ error.message|trans({}, 'messages') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <div class="box box-primary">
+        <div class="box-body">
+            <p>{{ 'hg_settings.redirect_import.help'|trans({}, 'messages') }}</p>
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button type="submit" class="btn btn-primary">{{ 'hg_settings.redirect_import.submit'|trans({}, 'messages') }}</button>
+                <a class="btn btn-default" href="{{ admin.generateUrl('list') }}">{{ 'hg_settings.redirect_import.back'|trans({}, 'messages') }}</a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}
