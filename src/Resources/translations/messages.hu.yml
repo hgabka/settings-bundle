@@ -2,10 +2,13 @@ breadcrumb:
     link_setting_list: Beállítások
     link_setting_create: Beállítás felvitele
     link_redirect_list: Átirányítások
+    link_redirect_import: Importálás
     link_redirect_create: Átirányítás felvitele
     link_not_found_list: Hiányzó oldalak (404)
 hg_settings:
     redirect_import:
+        browse: 'Tallózás…'
+        no_file: 'Nincs fájl kiválasztva'
         button: 'Importálás'
         title: 'Átirányítások importálása'
         file: 'Fájl (CSV vagy XLSX)'

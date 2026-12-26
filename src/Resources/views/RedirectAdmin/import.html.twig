@@ -4,6 +4,8 @@
 {% block navbar_title %}{{ block('title') }}{% endblock %}
 
 {% block sonata_admin_content %}
+    {# only this theme: a global theme writing its own asterisk would double the one of the Sonata CSS #}
+    {% form_theme form with ['bootstrap_3_layout.html.twig'] only %}
     {% if result %}
         <div class="alert alert-{{ result.errors is empty ? 'success' : 'warning' }}">
             {{ 'hg_settings.redirect_import.result'|trans({'%created%': result.created, '%updated%': result.updated, '%skipped%': result.skipped, '%failed%': result.errors|length}, 'messages') }}
@@ -36,10 +38,36 @@
         <div class="box-body">
             <p>{{ 'hg_settings.redirect_import.help'|trans({}, 'messages') }}</p>
             {{ form_start(form) }}
-                {{ form_widget(form) }}
+                {# the button and the text of a native file field are in the language of the browser, not of the admin #}
+                <div class="form-group{{ form.file.vars.valid ? '' : ' has-error' }}">
+                    {{ form_label(form.file) }}
+                    <div class="hg-file">
+                        {{ form_widget(form.file, {'attr': {'class': 'sr-only'}}) }}
+                        <label for="{{ form.file.vars.id }}" class="btn btn-default">
+                            <i class="fas fa-folder-open" aria-hidden="true"></i>
+                            {{ 'hg_settings.redirect_import.browse'|trans({}, 'messages') }}
+                        </label>
+                        <span class="hg-file-name" aria-live="polite" data-empty="{{ 'hg_settings.redirect_import.no_file'|trans({}, 'messages') }}">{{ 'hg_settings.redirect_import.no_file'|trans({}, 'messages') }}</span>
+                    </div>
+                    {{ form_errors(form.file) }}
+                </div>
+                {{ form_rest(form) }}
                 <button type="submit" class="btn btn-primary">{{ 'hg_settings.redirect_import.submit'|trans({}, 'messages') }}</button>
                 <a class="btn btn-default" href="{{ admin.generateUrl('list') }}">{{ 'hg_settings.redirect_import.back'|trans({}, 'messages') }}</a>
             {{ form_end(form) }}
         </div>
     </div>
+    <style>
+        .hg-file input:focus + label { outline: 2px solid #3c8dbc; outline-offset: 1px; }
+        .hg-file label { margin: 0 8px 0 0; font-weight: normal; }
+    </style>
+    <script>
+        (function () {
+            var input = document.getElementById('{{ form.file.vars.id|e('js') }}');
+            var name = input.parentNode.querySelector('.hg-file-name');
+            input.addEventListener('change', function () {
+                name.textContent = input.files.length ? input.files[0].name : name.dataset.empty;
+            });
+        })();
+    </script>
 {% endblock %}
