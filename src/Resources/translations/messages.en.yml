@@ -2,10 +2,13 @@ breadcrumb:
     link_setting_list: Settings
     link_setting_create: Add new setting
     link_redirect_list: Redirects
+    link_redirect_import: Import
     link_redirect_create: New redirect
     link_not_found_list: Missing pages (404)
 hg_settings:
     redirect_import:
+        browse: 'Browse…'
+        no_file: 'No file selected'
         button: 'Import'
         title: 'Import redirects'
         file: 'File (CSV or XLSX)'
