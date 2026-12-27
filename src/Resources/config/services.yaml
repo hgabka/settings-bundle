@@ -139,6 +139,10 @@ services:
         autowire: true
         autoconfigure: true        
 
+    Hgabka\SettingsBundle\Controller\SettingApiController:
+        arguments: ['@hg_settings.repositories.redirect', '@hg_settings.settings_manager', '@hgabka_utils.hgabka_utils', '%hg_settings.api.public%']
+        tags: ['controller.service_arguments']
+
     Hgabka\SettingsBundle\Group\SettingGroups:
         arguments: ['@hg_settings.settings_manager']
         tags:

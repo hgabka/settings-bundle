@@ -2,6 +2,8 @@ includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
 
 parameters:
+    scanFiles:
+        - tests/Stubs/OpenApiProviderInterface.php
     level: 7
     paths:
         - src

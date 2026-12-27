@@ -1,0 +1,8 @@
+# Opt-in headless JSON API of the redirects and the public settings:
+#
+# hgabka_settings_api:
+#     resource: '@HgabkaSettingsBundle/Resources/config/routing_api.yaml'
+#     prefix: /api/v1
+hgabka_settings_api:
+    resource: '@HgabkaSettingsBundle/Controller/SettingApiController.php'
+    type: attribute
