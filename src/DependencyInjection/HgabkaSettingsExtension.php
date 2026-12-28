@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\DependencyInjection;
 
 use Exception;
+use Hgabka\SettingsBundle\Api\SettingApiDescription;
 use Hgabka\SettingsBundle\Attribute\SettingGroup;
 use Hgabka\SettingsBundle\Group\SettingGroupMetadata;
 use Hgabka\SettingsBundle\Group\SettingGroups;
@@ -38,6 +39,12 @@ class HgabkaSettingsExtension extends Extension implements CompilerPassInterface
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yaml');
         $loader->load('redirect_import.yaml');
+
+        $container->setParameter('hg_settings.api.public', $config['api']['public']);
+        // the endpoints in the OpenAPI description of the node bundle (8.23)
+        if (interface_exists('Hgabka\\NodeBundle\\Api\\OpenApi\\OpenApiProviderInterface')) {
+            $container->register(SettingApiDescription::class)->addTag('hgabka_node.openapi_provider');
+        }
 
         $container->setParameter('hg_settings.editor_role', $config['editor_role']);
         $container->setParameter('hg_settings.creator_role', $config['creator_role']);

@@ -314,3 +314,27 @@ MIT, lásd: [LICENSE](LICENSE).
 ## 8.18.0
 
 - `#[SettingGroup(category: ...)]`: a szinkron az új beállításokat az admin kategóriája alá sorolja.
+
+## Headless JSON API
+
+Opt-in: az útvonalakat a kívánt prefixszel kell importálni.
+
+```yaml
+hgabka_settings_api:
+    resource: '@HgabkaSettingsBundle/Resources/config/routing_api.yaml'
+    prefix: /api/v1
+```
+
+| Végpont | Válasz |
+| --- | --- |
+| `GET /redirects` | minden átirányítás: `{origin, target, permanent, domain}`; a `/*`-ra végződő `origin` egy teljes mappa |
+| `GET /redirects/resolve?path=/regi&host=` | `{path, target, permanent, status}`, a Symfony oldallal azonos szabályokkal; ha nincs, 404 |
+| `GET /settings/{locale}` | `{locale, settings}`: csak a publikusnak felsorolt beállítások |
+
+```yaml
+hgabka_settings:
+    api:
+        public: ['contact_phone', 'facebook_url']   # alapból üres: semmi nem publikus
+```
+
+Ha a node-bundle (8.24) is telepítve van, a végpontok bekerülnek a `GET /openapi.json` leírásba, a hibák JSON-ok és a válaszok sütimentesek.
