@@ -2,6 +2,7 @@
 
 namespace Hgabka\SettingsBundle\Model;
 
+use Hgabka\UtilsBundle\Helper\DateFormats;
 use Sonata\Form\Type\DateRangePickerType;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -30,10 +31,10 @@ class DateRangeSettingType extends DatetimeRangeSettingType
     {
         return [
             'field_options_start' => [
-                'format' => 'yyyy. MMMM d.',
+                'format' => DateFormats::pattern(),
             ],
             'field_options_end' => [
-                'format' => 'yyyy. MMMM d.',
+                'format' => DateFormats::pattern(),
             ],
             'error_bubbling' => false,
             'constraints' => [
