@@ -37,7 +37,7 @@ class NotFoundAdmin extends AbstractAdmin
             ->add('path', null, ['label' => 'hg_settings.not_found.label.path'])
             ->add('domain', null, ['label' => 'hg_settings.not_found.label.domain'])
             ->add('hits', null, ['label' => 'hg_settings.not_found.label.hits'])
-            ->add('lastSeenAt', null, ['label' => 'hg_settings.not_found.label.last_seen', 'format' => 'Y-m-d H:i'])
+            ->add('lastSeenAt', null, ['label' => 'hg_settings.not_found.label.last_seen'])
             ->add('referer', null, ['label' => 'hg_settings.not_found.label.referer', 'sortable' => false])
             ->add(ListMapper::NAME_ACTIONS, null, [
                 'actions' => [

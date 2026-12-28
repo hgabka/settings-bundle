@@ -3,6 +3,7 @@
 namespace Hgabka\SettingsBundle\Model;
 
 use DateTime;
+use Hgabka\UtilsBundle\Helper\DateFormats;
 use Sonata\Form\Type\DateTimePickerType;
 
 class DateTimeSettingType extends AbstractSettingType
@@ -27,7 +28,7 @@ class DateTimeSettingType extends AbstractSettingType
      */
     public function getFormTypeOptions(): array
     {
-        return ['format' => 'yyyy. MMMM d. HH:mm'];
+        return ['format' => DateFormats::pattern(true)];
     }
 
     public function transformValue(mixed $value): ?string
