@@ -153,8 +153,8 @@ services:
 
     Hgabka\SettingsBundle\Command\SyncSettingsCommand:
         arguments: ['@Hgabka\SettingsBundle\Group\SettingGroupSynchronizer']
-        tags:
-            - { name: console.command }
+        # the tag, with the name of the command, comes from #[AsCommand]
+        autoconfigure: true
 
     hg_settings.repositories.redirect:
         class:            Hgabka\SettingsBundle\Repository\RedirectRepository
