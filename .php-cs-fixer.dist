@@ -1,7 +1,7 @@
 <?php
 $srcDir = __DIR__ . DIRECTORY_SEPARATOR . 'src';
 $finder = PhpCsFixer\Finder::create()
-    ->in([$srcDir])
+    ->in([$srcDir, __DIR__ . DIRECTORY_SEPARATOR . 'tests'])
     // Skip auto generated migration files.
     ->exclude('Migrations')
 ;

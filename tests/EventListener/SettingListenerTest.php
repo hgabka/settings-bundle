@@ -3,7 +3,6 @@
 namespace Hgabka\SettingsBundle\Tests\EventListener;
 
 use Doctrine\ORM\EntityManagerInterface;
-use stdClass;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
@@ -11,14 +10,13 @@ use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\EventListener\SettingListener;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
+/**
+ * @coversNothing
+ */
 class SettingListenerTest extends TestCase
 {
-    private function em(): EntityManagerInterface
-    {
-        return $this->createStub(EntityManagerInterface::class);
-    }
-
     public function testPersistAndUpdateRefreshTheCache(): void
     {
         $setting = new Setting()->setName('a');
@@ -48,5 +46,10 @@ class SettingListenerTest extends TestCase
         $listener->postPersist(new PostPersistEventArgs(new stdClass(), $this->em()));
         $listener->postUpdate(new PostUpdateEventArgs(new stdClass(), $this->em()));
         $listener->preRemove(new PreRemoveEventArgs(new stdClass(), $this->em()));
+    }
+
+    private function em(): EntityManagerInterface
+    {
+        return $this->createStub(EntityManagerInterface::class);
     }
 }

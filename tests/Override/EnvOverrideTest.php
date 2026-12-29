@@ -20,25 +20,11 @@ use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Environment;
 
+/**
+ * @coversNothing
+ */
 class EnvOverrideTest extends TestCase
 {
-    private function manager(array $overrides): SettingsManager
-    {
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
-        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
-
-        $cache = new ArrayAdapter();
-        $item = $cache->getItem(SettingsManager::CACHE_KEY);
-        $item->set(['email' => ['type' => 'string', 'value' => ['hu' => 'db@example.com', 'en' => 'db@example.com']]]);
-        $cache->save($item);
-
-        $manager = new SettingsManager($this->createStub(Registry::class), $utils, $cache, null, $overrides);
-        $manager->addType(new StringSettingType(), 'string');
-
-        return $manager;
-    }
-
     public function testTheOverrideWinsInEveryLocale(): void
     {
         $manager = $this->manager(['email' => 'env@example.com']);
@@ -112,5 +98,22 @@ class EnvOverrideTest extends TestCase
         $this->assertTrue($options['disabled']);
         $this->assertNull($event->getFormBuilder()->get('general_value')->getData());
         $this->assertSame(['override' => 'env@example.com'], $options['template_vars']);
+    }
+
+    private function manager(array $overrides): SettingsManager
+    {
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
+        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
+
+        $cache = new ArrayAdapter();
+        $item = $cache->getItem(SettingsManager::CACHE_KEY);
+        $item->set(['email' => ['type' => 'string', 'value' => ['hu' => 'db@example.com', 'en' => 'db@example.com']]]);
+        $cache->save($item);
+
+        $manager = new SettingsManager($this->createStub(Registry::class), $utils, $cache, null, $overrides);
+        $manager->addType(new StringSettingType(), 'string');
+
+        return $manager;
     }
 }

@@ -2,12 +2,15 @@
 
 namespace Hgabka\SettingsBundle\Tests\Model;
 
-use Hgabka\SettingsBundle\Model\AbstractTranslatedEnumSettingType;
 use DateTimeZone;
-use ReflectionClass;
+use Hgabka\SettingsBundle\Model\AbstractTranslatedEnumSettingType;
 use Hgabka\UtilsBundle\Form\Type\TranslatedEnumType;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
+/**
+ * @coversNothing
+ */
 class AbstractTranslatedEnumSettingTypeTest extends TestCase
 {
     public function testItIsAbstractSoItCanNotBeInstantiated(): void
@@ -17,7 +20,7 @@ class AbstractTranslatedEnumSettingTypeTest extends TestCase
 
     public function testASubclassUsesTheTranslatedEnumFormType(): void
     {
-        $type = new class() extends AbstractTranslatedEnumSettingType {
+        $type = new class extends AbstractTranslatedEnumSettingType {
             protected ?string $enumClass = DateTimeZone::class;
 
             public function getId(): string

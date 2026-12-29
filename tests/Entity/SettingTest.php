@@ -6,7 +6,11 @@ use Hgabka\SettingsBundle\Entity\Redirect;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Entity\SettingTranslation;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
+/**
+ * @coversNothing
+ */
 class SettingTest extends TestCase
 {
     public function testTranslationEntityClass(): void
@@ -53,7 +57,7 @@ class SettingTest extends TestCase
     {
         // the column is nullable: a row that predates it is loaded with NULL
         $redirect = new Redirect();
-        new \ReflectionProperty(Redirect::class, 'permanent')->setValue($redirect, null);
+        new ReflectionProperty(Redirect::class, 'permanent')->setValue($redirect, null);
 
         $this->assertTrue($redirect->isPermanent());
         $this->assertFalse($redirect->setPermanent(false)->isPermanent());
