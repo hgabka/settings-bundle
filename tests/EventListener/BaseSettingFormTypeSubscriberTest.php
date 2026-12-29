@@ -19,49 +19,11 @@ use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Validation;
 
+/**
+ * @coversNothing
+ */
 class BaseSettingFormTypeSubscriberTest extends TestCase
 {
-    private function event(): SettingFormTypeEvent
-    {
-        $builder = Forms::createFormFactoryBuilder()->addExtension(new ValidatorExtension(Validation::createValidator()))->getFormFactory()->createBuilder(FormType::class);
-        $builder->add('general_value', TextType::class, ['label' => 'Value', 'constraints' => [new NotBlank()]]);
-        $builder->add('other', TextType::class, ['label' => 'Other']);
-
-        return new SettingFormTypeEvent(new Setting(), $builder);
-    }
-
-    private function subscriber(): object
-    {
-        $manager = new SettingsManager($this->createStub(Registry::class), $this->createStub(HgabkaUtils::class), new ArrayAdapter());
-
-        return new class($manager) extends BaseSettingFormTypeSubscriber {
-            public static function getSubscribedEvents(): array
-            {
-                return [];
-            }
-
-            public function replace(SettingFormTypeEvent $event, string $name, array $options, ?string $type = null): void
-            {
-                $this->replaceChild($event, $name, $options, $type);
-            }
-
-            public function replaceAll(SettingFormTypeEvent $event, array $options, ?string $type = null): void
-            {
-                $this->replaceChildren($event, $options, $type);
-            }
-
-            public function constrain(SettingFormTypeEvent $event, string $name, $constraints): void
-            {
-                $this->addConstraintsToChild($event, $name, $constraints);
-            }
-
-            public function constrainAll(SettingFormTypeEvent $event, $constraints): void
-            {
-                $this->addConstraints($event, $constraints);
-            }
-        };
-    }
-
     public function testAChildIsReplacedByAnotherTypeKeepingItsOptions(): void
     {
         $event = $this->event();
@@ -117,5 +79,46 @@ class BaseSettingFormTypeSubscriberTest extends TestCase
             $classes = array_map(static fn ($c) => $c::class, $event->getFormBuilder()->get($name)->getOptions()['constraints']);
             $this->assertContains(Email::class, $classes, $name);
         }
+    }
+
+    private function event(): SettingFormTypeEvent
+    {
+        $builder = Forms::createFormFactoryBuilder()->addExtension(new ValidatorExtension(Validation::createValidator()))->getFormFactory()->createBuilder(FormType::class);
+        $builder->add('general_value', TextType::class, ['label' => 'Value', 'constraints' => [new NotBlank()]]);
+        $builder->add('other', TextType::class, ['label' => 'Other']);
+
+        return new SettingFormTypeEvent(new Setting(), $builder);
+    }
+
+    private function subscriber(): object
+    {
+        $manager = new SettingsManager($this->createStub(Registry::class), $this->createStub(HgabkaUtils::class), new ArrayAdapter());
+
+        return new class($manager) extends BaseSettingFormTypeSubscriber {
+            public static function getSubscribedEvents(): array
+            {
+                return [];
+            }
+
+            public function replace(SettingFormTypeEvent $event, string $name, array $options, ?string $type = null): void
+            {
+                $this->replaceChild($event, $name, $options, $type);
+            }
+
+            public function replaceAll(SettingFormTypeEvent $event, array $options, ?string $type = null): void
+            {
+                $this->replaceChildren($event, $options, $type);
+            }
+
+            public function constrain(SettingFormTypeEvent $event, string $name, $constraints): void
+            {
+                $this->addConstraintsToChild($event, $name, $constraints);
+            }
+
+            public function constrainAll(SettingFormTypeEvent $event, $constraints): void
+            {
+                $this->addConstraints($event, $constraints);
+            }
+        };
     }
 }

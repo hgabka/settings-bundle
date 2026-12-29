@@ -2,28 +2,18 @@
 
 namespace Hgabka\SettingsBundle\Tests\Validator;
 
-use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Exception;
+use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Hgabka\SettingsBundle\Validator\Setting;
 use Hgabka\SettingsBundle\Validator\SettingValidator;
 use Symfony\Component\Validator\ConstraintValidatorInterface;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 
+/**
+ * @coversNothing
+ */
 class SettingValidatorTest extends ConstraintValidatorTestCase
 {
-    protected function createValidator(): ConstraintValidatorInterface
-    {
-        $manager = $this->createStub(SettingsManager::class);
-        $manager->method('get')->willReturn(10);
-
-        return new SettingValidator($manager);
-    }
-
-    private function constraint(string $comparator): Setting
-    {
-        return new Setting(name: 'limit', comparator: $comparator);
-    }
-
     public function testEqualValuePasses(): void
     {
         $this->validator->validate(10, $this->constraint('equals'));
@@ -60,5 +50,18 @@ class SettingValidatorTest extends ConstraintValidatorTestCase
         $this->assertSame('>', $constraint->comparator);
         $this->assertSame('too small', $constraint->message);
         $this->assertSame('=', new Setting(name: 'x')->comparator, 'the comparator defaults to the equality');
+    }
+
+    protected function createValidator(): ConstraintValidatorInterface
+    {
+        $manager = $this->createStub(SettingsManager::class);
+        $manager->method('get')->willReturn(10);
+
+        return new SettingValidator($manager);
+    }
+
+    private function constraint(string $comparator): Setting
+    {
+        return new Setting(name: 'limit', comparator: $comparator);
     }
 }

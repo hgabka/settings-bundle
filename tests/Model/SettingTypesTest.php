@@ -2,13 +2,13 @@
 
 namespace Hgabka\SettingsBundle\Tests\Model;
 
-use Hgabka\SettingsBundle\Model\AbstractSettingType;
 use DateTime;
+use Hgabka\SettingsBundle\Model\AbstractSettingType;
 use Hgabka\SettingsBundle\Model\BoolSettingType;
 use Hgabka\SettingsBundle\Model\DateRangeSettingType;
 use Hgabka\SettingsBundle\Model\DateSettingType;
-use Hgabka\SettingsBundle\Model\DateTimeSettingType;
 use Hgabka\SettingsBundle\Model\DatetimeRangeSettingType;
+use Hgabka\SettingsBundle\Model\DateTimeSettingType;
 use Hgabka\SettingsBundle\Model\EmailSettingType;
 use Hgabka\SettingsBundle\Model\IntegerSettingType;
 use Hgabka\SettingsBundle\Model\NumberSettingType;
@@ -23,6 +23,9 @@ use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Violation\ConstraintViolationBuilderInterface;
 
+/**
+ * @coversNothing
+ */
 class SettingTypesTest extends TestCase
 {
     public static function types(): array
@@ -126,7 +129,7 @@ class SettingTypesTest extends TestCase
         $stored = $type->transformValue($range);
 
         $this->assertIsString($stored);
-        $this->assertEquals($range, $type->reverseTransformValue($stored));
+        $this->assertThat($type->reverseTransformValue($stored), $this->equalTo($range));
         $this->assertNull($type->transformValue([]));
     }
 
@@ -138,11 +141,6 @@ class SettingTypesTest extends TestCase
         $this->assertSame(['from' => 1, 'to' => 2], $transformer->reverseTransform(['start' => 1, 'end' => 2]));
         $this->assertNull($transformer->reverseTransform([]));
         $this->assertNull($transformer->transform(null));
-    }
-
-    private function rangeConstraint(DatetimeRangeSettingType $type): Callback
-    {
-        return $type->getFormTypeOptions()['constraints'][0];
     }
 
     public function testRangeValidationRejectsInvertedRange(): void
@@ -173,5 +171,10 @@ class SettingTypesTest extends TestCase
         $options = new EmailSettingType()->getFormTypeOptions();
 
         $this->assertInstanceOf(Email::class, $options['constraints'][0]);
+    }
+
+    private function rangeConstraint(DatetimeRangeSettingType $type): Callback
+    {
+        return $type->getFormTypeOptions()['constraints'][0];
     }
 }

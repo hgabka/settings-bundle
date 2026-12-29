@@ -25,6 +25,8 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 
+use function is_array;
+
 #[SettingGroup('seo')]
 final class SeoSettings
 {
@@ -70,37 +72,12 @@ final class ShopSettings
     public int $vat = 27;
 }
 
+/**
+ * @coversNothing
+ */
 class SettingGroupTest extends TestCase
 {
     private ArrayAdapter $cache;
-
-    private function manager(array $values = [], array $overrides = []): SettingsManager
-    {
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
-        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
-
-        $this->cache = new ArrayAdapter();
-        $this->store($values);
-
-        $manager = new SettingsManager($this->createStub(Registry::class), $utils, $this->cache, null, $overrides);
-        $manager->addType(new StringSettingType(), 'string');
-        $manager->addType(new IntegerSettingType(), 'integer');
-        $manager->addType(new BoolSettingType(), 'bool');
-
-        return $manager;
-    }
-
-    private function store(array $values): void
-    {
-        $data = [];
-        foreach ($values as $name => [$type, $value]) {
-            $data[$name] = ['type' => $type, 'value' => \is_array($value) ? $value : ['hu' => $value, 'en' => $value]];
-        }
-        $item = $this->cache->getItem(SettingsManager::CACHE_KEY);
-        $item->set($data);
-        $this->cache->save($item);
-    }
 
     public function testTheNamesAndTypesComeFromTheClass(): void
     {
@@ -197,32 +174,6 @@ class SettingGroupTest extends TestCase
         $this->assertTrue($created['slogan']->isCultureAware());
     }
 
-    /**
-     * @param array<string, Setting> $existing
-     * @param list<SettingCategory>  $categories
-     *
-     * @return list<object> what was persisted
-     */
-    private function syncShop(array $existing, array $categories): array
-    {
-        $settings = $this->createStub(EntityRepository::class);
-        $settings->method('findOneBy')->willReturnCallback(static fn (array $by): ?Setting => $existing[$by['name']] ?? null);
-        $categoryRepository = $this->createStub(EntityRepository::class);
-        $categoryRepository->method('findAll')->willReturn($categories);
-        $persisted = [];
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('persist')->willReturnCallback(static function (object $object) use (&$persisted): void {
-            $persisted[] = $object;
-        });
-        $doctrine = $this->createStub(Registry::class);
-        $doctrine->method('getRepository')->willReturnCallback(static fn (string $class) => SettingCategory::class === $class ? $categoryRepository : $settings);
-        $doctrine->method('getManager')->willReturn($em);
-
-        new SettingGroupSynchronizer($doctrine, $this->manager(), [ShopSettings::class])->sync();
-
-        return $persisted;
-    }
-
     public function testANewCategoryIsCreatedOnceForTheGroup(): void
     {
         [$category, $currency, $vat] = $this->syncShop([], []);
@@ -267,5 +218,59 @@ class SettingGroupTest extends TestCase
 
         $this->assertSame([SeoSettings::class], $container->getParameter('hg_settings.groups'));
         $this->assertSame('create', $container->getDefinition(SeoSettings::class)->getFactory()[1]);
+    }
+
+    private function manager(array $values = [], array $overrides = []): SettingsManager
+    {
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
+        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
+
+        $this->cache = new ArrayAdapter();
+        $this->store($values);
+
+        $manager = new SettingsManager($this->createStub(Registry::class), $utils, $this->cache, null, $overrides);
+        $manager->addType(new StringSettingType(), 'string');
+        $manager->addType(new IntegerSettingType(), 'integer');
+        $manager->addType(new BoolSettingType(), 'bool');
+
+        return $manager;
+    }
+
+    private function store(array $values): void
+    {
+        $data = [];
+        foreach ($values as $name => [$type, $value]) {
+            $data[$name] = ['type' => $type, 'value' => is_array($value) ? $value : ['hu' => $value, 'en' => $value]];
+        }
+        $item = $this->cache->getItem(SettingsManager::CACHE_KEY);
+        $item->set($data);
+        $this->cache->save($item);
+    }
+
+    /**
+     * @param array<string, Setting> $existing
+     * @param list<SettingCategory>  $categories
+     *
+     * @return list<object> what was persisted
+     */
+    private function syncShop(array $existing, array $categories): array
+    {
+        $settings = $this->createStub(EntityRepository::class);
+        $settings->method('findOneBy')->willReturnCallback(static fn (array $by): ?Setting => $existing[$by['name']] ?? null);
+        $categoryRepository = $this->createStub(EntityRepository::class);
+        $categoryRepository->method('findAll')->willReturn($categories);
+        $persisted = [];
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('persist')->willReturnCallback(static function (object $object) use (&$persisted): void {
+            $persisted[] = $object;
+        });
+        $doctrine = $this->createStub(Registry::class);
+        $doctrine->method('getRepository')->willReturnCallback(static fn (string $class) => SettingCategory::class === $class ? $categoryRepository : $settings);
+        $doctrine->method('getManager')->willReturn($em);
+
+        new SettingGroupSynchronizer($doctrine, $this->manager(), [ShopSettings::class])->sync();
+
+        return $persisted;
     }
 }

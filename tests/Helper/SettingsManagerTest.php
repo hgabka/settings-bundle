@@ -3,26 +3,29 @@
 namespace Hgabka\SettingsBundle\Tests\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
-use RecursiveIteratorIterator;
+use Doctrine\ORM\EntityRepository;
 use Exception;
 use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use InvalidArgumentException;
-use Doctrine\ORM\EntityRepository;
 use Hgabka\SettingsBundle\Entity\Setting;
 use Hgabka\SettingsBundle\Helper\SettingsManager;
 use Hgabka\SettingsBundle\Model\BoolSettingType;
 use Hgabka\SettingsBundle\Model\IntegerSettingType;
 use Hgabka\SettingsBundle\Model\StringSettingType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
-use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Contracts\Cache\ItemInterface;
 
+/**
+ * @coversNothing
+ */
 class SettingsManagerTest extends TestCase
 {
     private string $cacheDir;
@@ -44,35 +47,6 @@ class SettingsManagerTest extends TestCase
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($this->cacheDir);
-    }
-
-    private function setting(string $name, string $type, ?string $general, array $translated = []): Setting
-    {
-        $setting = new Setting()->setName($name)->setType($type)->setGeneralValue($general)->setCultureAware([] !== $translated);
-        foreach ($translated as $locale => $value) {
-            $setting->translate($locale)->setValue($value);
-        }
-
-        return $this->settings[] = $setting;
-    }
-
-    private function manager(?CacheItemPoolInterface $pool = null, ?int $ttl = null): SettingsManager
-    {
-        $repository = $this->createStub(EntityRepository::class);
-        $repository->method('findAll')->willReturnCallback(fn (): array => $this->settings);
-        $doctrine = $this->createStub(Registry::class);
-        $doctrine->method('getRepository')->willReturn($repository);
-
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
-        $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
-
-        $manager = new SettingsManager($doctrine, $utils, $pool ?? new FilesystemAdapter('systemsettings', 0, $this->cacheDir), $ttl);
-        $manager->addType(new StringSettingType(), 'string');
-        $manager->addType(new IntegerSettingType(), 'integer');
-        $manager->addType(new BoolSettingType(), 'bool');
-
-        return $manager;
     }
 
     public function testGetReadsTypedGeneralValue(): void
@@ -318,5 +292,34 @@ class SettingsManagerTest extends TestCase
     public function testLocalesComeFromUtils(): void
     {
         $this->assertSame(['hu', 'en'], $this->manager()->getLocales());
+    }
+
+    private function setting(string $name, string $type, ?string $general, array $translated = []): Setting
+    {
+        $setting = new Setting()->setName($name)->setType($type)->setGeneralValue($general)->setCultureAware([] !== $translated);
+        foreach ($translated as $locale => $value) {
+            $setting->translate($locale)->setValue($value);
+        }
+
+        return $this->settings[] = $setting;
+    }
+
+    private function manager(?CacheItemPoolInterface $pool = null, ?int $ttl = null): SettingsManager
+    {
+        $repository = $this->createStub(EntityRepository::class);
+        $repository->method('findAll')->willReturnCallback(fn (): array => $this->settings);
+        $doctrine = $this->createStub(Registry::class);
+        $doctrine->method('getRepository')->willReturn($repository);
+
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getAvailableLocales')->willReturn(['hu', 'en']);
+        $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
+
+        $manager = new SettingsManager($doctrine, $utils, $pool ?? new FilesystemAdapter('systemsettings', 0, $this->cacheDir), $ttl);
+        $manager->addType(new StringSettingType(), 'string');
+        $manager->addType(new IntegerSettingType(), 'integer');
+        $manager->addType(new BoolSettingType(), 'bool');
+
+        return $manager;
     }
 }
