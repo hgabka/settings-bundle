@@ -200,6 +200,30 @@ A lista „Importálás” gombja (`ROLE_HG_SETTINGS_ADMIN_REDIRECT_CREATE`, fel
 - Az azonos domainű és forrású átirányítás meglévőnek számít: alapból változatlan marad, a „felülírás” jelölővel a célja és a típusa frissül (és kézivé válik).
 - A hibás sorokat sorszámmal listázza, a többit beolvassa. A beolvasott címek kikerülnek a 404-naplóból.
 
+## Headless JSON API
+
+Opt-in: az útvonalakat a kívánt prefixszel kell importálni.
+
+```yaml
+hgabka_settings_api:
+    resource: '@HgabkaSettingsBundle/Resources/config/routing_api.yaml'
+    prefix: /api/v1
+```
+
+| Végpont | Válasz |
+| --- | --- |
+| `GET /redirects` | minden átirányítás: `{origin, target, permanent, domain}`; a `/*`-ra végződő `origin` egy teljes mappa |
+| `GET /redirects/resolve?path=/regi&host=` | `{path, target, permanent, status}`, a Symfony oldallal azonos szabályokkal; ha nincs, 404 |
+| `GET /settings/{locale}` | `{locale, settings}`: csak a publikusnak felsorolt beállítások |
+
+```yaml
+hgabka_settings:
+    api:
+        public: ['contact_phone', 'facebook_url']   # alapból üres: semmi nem publikus
+```
+
+Ha a node-bundle (8.24) is telepítve van, a végpontok bekerülnek a `GET /openapi.json` leírásba, a hibák JSON-ok és a válaszok sütimentesek.
+
 ## Tesztek
 
 A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repóit a `composer.json` `repositories` szekciója adja, így a bundle önmagában is telepíthető és tesztelhető (a `git@github.com:...` url-ekhez SSH kulcs kell, kulcs nélkül cseréld őket `https://github.com/...`-ra):
@@ -208,10 +232,6 @@ A `require-dev` tartalmazza a szükséges csomagokat, a hgabka bundle-ök repói
 composer install
 vendor/bin/phpunit
 ```
-
-## Licenc
-
-MIT, lásd: [LICENSE](LICENSE).
 
 ## 8.1.0: PHP 8.4 és típusos property-k
 
@@ -315,26 +335,26 @@ MIT, lásd: [LICENSE](LICENSE).
 
 - `#[SettingGroup(category: ...)]`: a szinkron az új beállításokat az admin kategóriája alá sorolja.
 
-## Headless JSON API
+## 8.19.0
 
-Opt-in: az útvonalakat a kívánt prefixszel kell importálni.
+- Átirányítások importálása CSV-ből vagy XLSX-ből (lásd [Import](#import-csv-ből-vagy-xlsx-ből)); az átirányítások exportja rögzített oszlopnevekkel készül.
 
-```yaml
-hgabka_settings_api:
-    resource: '@HgabkaSettingsBundle/Resources/config/routing_api.yaml'
-    prefix: /api/v1
-```
+## 8.19.1
 
-| Végpont | Válasz |
-| --- | --- |
-| `GET /redirects` | minden átirányítás: `{origin, target, permanent, domain}`; a `/*`-ra végződő `origin` egy teljes mappa |
-| `GET /redirects/resolve?path=/regi&host=` | `{path, target, permanent, status}`, a Symfony oldallal azonos szabályokkal; ha nincs, 404 |
-| `GET /settings/{locale}` | `{locale, settings}`: csak a publikusnak felsorolt beállítások |
+- Az import oldal javításai (kötelező mező jelölése, breadcrumb, a fájlválasztó gomb az admin nyelvén).
 
-```yaml
-hgabka_settings:
-    api:
-        public: ['contact_phone', 'facebook_url']   # alapból üres: semmi nem publikus
-```
+## 8.20.0
 
-Ha a node-bundle (8.24) is telepítve van, a végpontok bekerülnek a `GET /openapi.json` leírásba, a hibák JSON-ok és a válaszok sütimentesek.
+- Headless API: átirányítások és publikus beállítások (lásd [Headless JSON API](#headless-json-api)).
+
+## 8.20.1
+
+- Javítás: a `hgabka:settings:sync` parancs autokonfigurált.
+
+## 8.21.0
+
+- A dátum típusú beállítások és a 404-napló dátumai a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
+
+## Licenc
+
+MIT, lásd: [LICENSE](LICENSE).
