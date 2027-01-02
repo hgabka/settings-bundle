@@ -233,70 +233,52 @@ composer install
 vendor/bin/phpunit
 ```
 
-## 8.1.0: PHP 8.4 és típusos property-k
+## 8.21.0
 
-- Minimum PHP 8.4.
-- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
-- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.5.
+- A dátum típusú beállítások és a 404-napló dátumai a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
 
-## 8.2.0: natív típusok a visszatérési értékeken, paramétereken, property-ken
+## 8.20.1
 
-- Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
-- BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.6.
+- Javítás: a `hgabka:settings:sync` parancs autokonfigurált.
 
-## 8.3.0: paramétertípusok az öröklési családokon
+## 8.20.0
 
-- A bundle-ek belső felülírási családjainak paraméterei egyszerre kaptak natív típust (a tagok docblockjából), néhány metódus visszatérési típusa is (`LayoutVarInterface::getValue(): ?string`, `getI18nPrefix(): string`).
-- BC: a felülíró osztályok paraméterei nem lehetnek szűkebbek a szülőnél. Minimum `hgabka/utils-bundle` ^8.7.
+- Headless API: átirányítások és publikus beállítások (lásd [Headless JSON API](#headless-json-api)).
 
-## 8.4.0: típusos osztálykonstansok és további típusok
+## 8.19.1
 
-- Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
-- További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
-- BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.8.
+- Az import oldal javításai (kötelező mező jelölése, breadcrumb, a fájlválasztó gomb az admin nyelvén).
 
-## 8.5.0: további típusok, hibajavítások
+## 8.19.0
 
-- A halott `SettingCache` osztály törölve (nem volt betölthető: nem a bundle névterében volt, és a már nem telepített `doctrine/cache`-re épült); a `RedirectRouter` `str_ends_with`-t használ.
-- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
+- Átirányítások importálása CSV-ből vagy XLSX-ből (lásd [Import](#import-csv-ből-vagy-xlsx-ből)); az átirányítások exportja rögzített oszlopnevekkel készül.
 
-## 8.5.1
+## 8.18.0
 
-- `SettingValidator`: `match` a `switch` helyett; az `EventListener` `readonly class`.
+- `#[SettingGroup(category: ...)]`: a szinkron az új beállításokat az admin kategóriája alá sorolja.
 
-## 8.9.4
+## 8.17.0
 
-- Javítás: a `SettingsType` üres alűrlapot adott egy listener által elrejtett beállításhoz (az űrlap mentése törölte az elrejtett beállítás értékét); a `BaseSettingFormTypeSubscriber` segédfüggvényei nem létező változókat használtak és sosem futottak le.
-- A `Setting` constraint opciói nevesített argumentumok (a Symfony 8 az opciók tömbjét figyelmen kívül hagyja), a validátor ellenőrzi a constraint típusát, a `SettingAdminController` nem hivatkozik hiányzó beállításra, a `SettingsManager` típusos (a `getType` nem ad `null`-t).
-- A `RedirectRouter` a routing komponens `RedirectController`-ét használja (a framework bundle-é a symfony/routing 8.2 óta elavult).
-- Minimum: `hgabka/utils-bundle` ^8.9.4.
+- Beállítás-csoportok a kódban: `#[SettingGroup]` / `#[Setting]` attribútumok, injektálható típusos objektum és `hgabka:settings:sync` parancs (lásd a „Beállítás-csoportok a kódban” szakaszt).
+- A `SettingsManager` `kernel.reset`-kor és a cache ürítésekor eldobja a memóriában tartott értékeket (hosszan futó workerben eddig a régit adta).
 
-## 8.10.0
+## 8.16.0
 
-- Kódkarbantartás: PHPStan 5-7. szint hibamentes; javítás: a típus-aliasok rendezése (`uasort`).
+- Beállítások felülírása a környezetből: `hgabka_settings.overrides` (lásd a „Felülírás a környezetből” szakaszt). Alapból üres, a viselkedés nem változik.
+- A lista sorának sablonja (`list_row.html.twig`) zár ikont kapott: a felülíró projektekben érdemes átvenni.
 
-## 8.11.0
+## 8.15.1
 
-- Konfigurálható cache pool: `hgabka_settings.cache.pool` és `ttl` (Redisre átállás kódmódosítás nélkül, lásd a Cache szakaszt). Alapból marad a fájlcache a kernel cache mappájában.
-- BC: a `SettingsManager` konstruktora a `cacheDir` string helyett egy PSR-6 cache pool-t és egy opcionális TTL-t kap; a `clearCache()` csak a saját `systemsettings` kulcsot törli a pool-ból (megosztott pool is használható).
-- Új függőség: `symfony/cache`.
+- Javítás: a fordítható entitások `$translations` és `$translatable` property-jei `protected` láthatóságúak (PHPStan 7-es szint).
+- Új: GitHub Actions CI (tesztek és PHPStan 7-es szint), a fejlesztői függőségek között a vizsgált csomagokkal.
 
-## 8.11.1
+## 8.15.0
 
-- Javítás: a beállítások lista oldalcíme (`navbar_title`) is megjelenik azokban a projektekben, ahol a lista sablon a címet a `navbar_title` blokkból veszi.
+- A fordítható entitások (`Setting`, `SettingCategory`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`), a felesleges `@phpstan-ignore` megjegyzések kikerültek. A `Redirect::$permanent` `?bool` (az oszlop nullable), az `isPermanent()` a NULL értéket `true`-nak veszi. A `RedirectRepository::findWildcards()` `SortDirection`-t használ (Doctrine ORM deprecation). Követelmény: `hgabka/utils-bundle` ^8.12.0.
 
-## 8.12.0
+## 8.14.1
 
-- Kereső a beállítások listájában: `hgabka_settings.show_search: true` (alapból nincs, a lista a korábbi). A leírásokban keres, minden kategóriában (lásd a „Keresés a listában” szakaszt).
-- A lista sablonjai módosultak (`list.html.twig`, `list_row.html.twig`): a felülíró projektekben érdemes átnézni. Frissítés után `assets:install` szükséges a CSS miatt.
-
-## 8.12.1
-
-- A kereső mezőjében nagyító és törlőgomb („×”); a „Keresés az összes kategóriában” segédszöveg megszűnt. A CSS hivatkozása verziót kapott, a böngészőben nem ragad be a régi.
-
-## 8.13.0
-
-- A `Redirect` új `automatic` mezője: a rendszer által létrehozott átirányítások jelölése (lásd `hgabka/node-bundle` 8.12.0). Az adminban szerkesztett bejegyzés kézivé válik. **Migráció szükséges** (`hg_settings_redirect.automatic`).
+- Hiányzó admin breadcrumb fordítások (`link_not_found_list`, németül az átirányításoké is).
 
 ## 8.14.0
 
@@ -308,52 +290,70 @@ vendor/bin/phpunit
 - Új: 404-napló. Bekapcsolás: `hgabka_settings.not_found_log.enabled: true`. A nem található címek az „Átirányítások” csoport „Hiányzó oldalak (404)” listájában jelennek meg, onnan egy gombbal átirányíthatók. Nem tárol IP-címet, legfeljebb `max_entries` (1000) bejegyzést tart meg. **Migráció szükséges** (`hg_settings_not_found`), és a jogosultságok: `ROLE_HG_SETTINGS_ADMIN_NOT_FOUND_LIST`, `..._DELETE`.
   A botzaj ellen: `ignored_user_agents` (alapból a szkennerek és szkriptek, a keresőrobotok nem; a böngészőazonosító nélküli kérés is kimarad), `only_with_referer: true` (csak amire valahonnan hivatkoztak), `ignore` (további útvonal minták) és `max_entries`.
 
-## 8.14.1
+## 8.13.0
 
-- Hiányzó admin breadcrumb fordítások (`link_not_found_list`, németül az átirányításoké is).
+- A `Redirect` új `automatic` mezője: a rendszer által létrehozott átirányítások jelölése (lásd `hgabka/node-bundle` 8.12.0). Az adminban szerkesztett bejegyzés kézivé válik. **Migráció szükséges** (`hg_settings_redirect.automatic`).
 
-## 8.15.0
+## 8.12.1
 
-- A fordítható entitások (`Setting`, `SettingCategory`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`), a felesleges `@phpstan-ignore` megjegyzések kikerültek. A `Redirect::$permanent` `?bool` (az oszlop nullable), az `isPermanent()` a NULL értéket `true`-nak veszi. A `RedirectRepository::findWildcards()` `SortDirection`-t használ (Doctrine ORM deprecation). Követelmény: `hgabka/utils-bundle` ^8.12.0.
+- A kereső mezőjében nagyító és törlőgomb („×”); a „Keresés az összes kategóriában” segédszöveg megszűnt. A CSS hivatkozása verziót kapott, a böngészőben nem ragad be a régi.
 
-## 8.15.1
+## 8.12.0
 
-- Javítás: a fordítható entitások `$translations` és `$translatable` property-jei `protected` láthatóságúak (PHPStan 7-es szint).
-- Új: GitHub Actions CI (tesztek és PHPStan 7-es szint), a fejlesztői függőségek között a vizsgált csomagokkal.
+- Kereső a beállítások listájában: `hgabka_settings.show_search: true` (alapból nincs, a lista a korábbi). A leírásokban keres, minden kategóriában (lásd a „Keresés a listában” szakaszt).
+- A lista sablonjai módosultak (`list.html.twig`, `list_row.html.twig`): a felülíró projektekben érdemes átnézni. Frissítés után `assets:install` szükséges a CSS miatt.
 
-## 8.16.0
+## 8.11.1
 
-- Beállítások felülírása a környezetből: `hgabka_settings.overrides` (lásd a „Felülírás a környezetből” szakaszt). Alapból üres, a viselkedés nem változik.
-- A lista sorának sablonja (`list_row.html.twig`) zár ikont kapott: a felülíró projektekben érdemes átvenni.
+- Javítás: a beállítások lista oldalcíme (`navbar_title`) is megjelenik azokban a projektekben, ahol a lista sablon a címet a `navbar_title` blokkból veszi.
 
-## 8.17.0
+## 8.11.0
 
-- Beállítás-csoportok a kódban: `#[SettingGroup]` / `#[Setting]` attribútumok, injektálható típusos objektum és `hgabka:settings:sync` parancs (lásd a „Beállítás-csoportok a kódban” szakaszt).
-- A `SettingsManager` `kernel.reset`-kor és a cache ürítésekor eldobja a memóriában tartott értékeket (hosszan futó workerben eddig a régit adta).
+- Konfigurálható cache pool: `hgabka_settings.cache.pool` és `ttl` (Redisre átállás kódmódosítás nélkül, lásd a Cache szakaszt). Alapból marad a fájlcache a kernel cache mappájában.
+- BC: a `SettingsManager` konstruktora a `cacheDir` string helyett egy PSR-6 cache pool-t és egy opcionális TTL-t kap; a `clearCache()` csak a saját `systemsettings` kulcsot törli a pool-ból (megosztott pool is használható).
+- Új függőség: `symfony/cache`.
 
-## 8.18.0
+## 8.10.0
 
-- `#[SettingGroup(category: ...)]`: a szinkron az új beállításokat az admin kategóriája alá sorolja.
+- Kódkarbantartás: PHPStan 5-7. szint hibamentes; javítás: a típus-aliasok rendezése (`uasort`).
 
-## 8.19.0
+## 8.9.4
 
-- Átirányítások importálása CSV-ből vagy XLSX-ből (lásd [Import](#import-csv-ből-vagy-xlsx-ből)); az átirányítások exportja rögzített oszlopnevekkel készül.
+- Javítás: a `SettingsType` üres alűrlapot adott egy listener által elrejtett beállításhoz (az űrlap mentése törölte az elrejtett beállítás értékét); a `BaseSettingFormTypeSubscriber` segédfüggvényei nem létező változókat használtak és sosem futottak le.
+- A `Setting` constraint opciói nevesített argumentumok (a Symfony 8 az opciók tömbjét figyelmen kívül hagyja), a validátor ellenőrzi a constraint típusát, a `SettingAdminController` nem hivatkozik hiányzó beállításra, a `SettingsManager` típusos (a `getType` nem ad `null`-t).
+- A `RedirectRouter` a routing komponens `RedirectController`-ét használja (a framework bundle-é a symfony/routing 8.2 óta elavult).
+- Minimum: `hgabka/utils-bundle` ^8.9.4.
 
-## 8.19.1
+## 8.5.1
 
-- Az import oldal javításai (kötelező mező jelölése, breadcrumb, a fájlválasztó gomb az admin nyelvén).
+- `SettingValidator`: `match` a `switch` helyett; az `EventListener` `readonly class`.
 
-## 8.20.0
+## 8.5.0: további típusok, hibajavítások
 
-- Headless API: átirányítások és publikus beállítások (lásd [Headless JSON API](#headless-json-api)).
+- A halott `SettingCache` osztály törölve (nem volt betölthető: nem a bundle névterében volt, és a már nem telepített `doctrine/cache`-re épült); a `RedirectRouter` `str_ends_with`-t használ.
+- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
 
-## 8.20.1
+## 8.4.0: típusos osztálykonstansok és további típusok
 
-- Javítás: a `hgabka:settings:sync` parancs autokonfigurált.
+- Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
+- További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
+- BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.8.
 
-## 8.21.0
+## 8.3.0: paramétertípusok az öröklési családokon
 
-- A dátum típusú beállítások és a 404-napló dátumai a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
+- A bundle-ek belső felülírási családjainak paraméterei egyszerre kaptak natív típust (a tagok docblockjából), néhány metódus visszatérési típusa is (`LayoutVarInterface::getValue(): ?string`, `getI18nPrefix(): string`).
+- BC: a felülíró osztályok paraméterei nem lehetnek szűkebbek a szülőnél. Minimum `hgabka/utils-bundle` ^8.7.
+
+## 8.2.0: natív típusok a visszatérési értékeken, paramétereken, property-ken
+
+- Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
+- BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.6.
+
+## 8.1.0: PHP 8.4 és típusos property-k
+
+- Minimum PHP 8.4.
+- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
+- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.5.
 
 ## Licenc
 
